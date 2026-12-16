@@ -1,0 +1,161 @@
+\section{Arithmetic and Formal Verification}\label{sec:replay}
+
+\subsection{Enclosing Gaussian Integrals}\label{sub:arithmetic}
+
+The two bounds use the same elementary enclosure for the exponential.
+To bound $e^{-x}$ for $x\ge0$, choose an integer $m\ge0$ and use
+\[
+ \max(0,1-x/2^m)\le e^{-x/2^m}\le (1+x/2^m)^{-1}.
+\]
+Square each bound $m$ times. At initialization and after each
+squaring, take the floor for the lower bound and the floor plus one
+for the upper bound, in units of the reciprocal of the working scale.
+For the density, multiply by a bound on the normalizing constant
+before rounding to the output scale. We use
+\[
+ 398942280401432677\le 10^{18}/\sqrt{2\pi}
+                    \le398942280401432678.
+\]
+
+For the lower certificate take $m=40$ and working scale $2^{96}$.
+For the source weights the implementation stores $y_i=5t_i$ with a
+common denominator. Apply the lower rule to $x=y_i^2/50=t_i^2/2$
+before rounding down to the chosen source scale. For a grid with
+observation step $e$, enclose $P\ph(je)$ for $|j|\le W+2$ between positive integers
+$f_j^-,f_j^+$ with the rounding rule above. By~\eqref{eq:psi},
+an upper bound on $48/(P\psi_e(je))$ for $|j|\le W$ is
+\[
+ U_j=\frac{54}{f_j^-}+\frac1{f_{j-2}^-}+\frac1{f_{j+2}^-}
+                      -\frac4{f_{j-1}^+}-\frac4{f_{j+1}^+}.
+\]
+Interchanging the superscripts gives a lower bound $L_j$.
+Check $L_j>0$. Lower and upper numerators $l_j,u_j$ for
+$P\psi_e(je)$ must satisfy $l_jU_j\le48\le u_jL_j$.
+These comparisons use integer arithmetic after clearing positive
+denominators.
+
+For the policy calculation we also need the distribution function.
+For $x\ge0$ define
+\[
+ T_n(x)=\sum_{j=0}^n\frac{x^{2j+1}}{(2j+1)!!},\qquad
+ E_n(x)=\Phi(x)-\tfrac12-\ph(x)T_n(x).
+\]
+Differentiation gives
+$E_n'(x)=\ph(x)x^{2n+2}/(2n+1)!!\ge0$ and $E_n(0)=0$.
+A directed integer evaluation gives
+$\ph(10)T_{123}(10)\ge 1/2-2/P_0$. Since $\Phi(10)\le1$,
+\begin{equation}\label{eq:cdf}
+ 0\le\Phi(x)-\tfrac12-\ph(x)T_{123}(x)\le 2/P_0
+ \qquad (0\le x\le10).
+\end{equation}
+For $x>10$ use monotonicity of $\Phi$ and the decrease of $\ph$,
+with $\ph(10)\le 1/P_0$. Negative arguments follow by reflection.
+These bounds enclose the endpoint values in the moment formulas,
+including those for the unbounded cells.
+
+For the upper certificate take $m=72$ and working scale $2^{192}$.
+To evaluate $T_{123}(x)$ in~\eqref{eq:cdf}, put $H=2^{96}$ and
+$N_{123}=H$. For $j=122,\ldots,0$, set
+\[
+ N_j=H+\floor{\frac{x^2 N_{j+1}}{2j+3}}.
+\]
+Then $xN_0/H\le T_{123}(x)\le xN_0/(H-1)$ for $x\ge0$. Both
+bounds follow by backward induction, with the extra unit in the upper
+recursion covering the discarded fraction. In the product
+$\ph(x)T_{123}(x)$ we retain the $2^{192}$ exponential scale
+through the multiplication and only then round to units of $1/P_0$.
+This order matters at $x=10$, where $\ph(x)<1/P_0$.
+For the upper bound on $P_0\Phi(x)$ on $[0,10]$, add two further
+units for~\eqref{eq:cdf} and cap the result at $P_0$.
+For $x>10$ the enclosures for $P_0\Phi(x)$ and $P_0\ph(x)$ are
+$[P_0-2,P_0]$ and $[0,1]$, respectively.
+
+\subsection{What Lean Checks}
+
+We use Lean~4.36.0 and Mathlib~4.36.0. The cost is a nonnegative
+extended integral over the product Gaussian law. Lean proves the
+comparison in the form of Lemma~\ref{thm:rows}, using an ordered
+optimal encoder and its conditional mean decoder. To recover
+Theorem~\ref{thm:transfer}, set $C_{ji}=k_j^2p_j(x_i)$,
+$E_{ji}=p_j(x_i)$ and $V_j=V_{k_j}(p_j)$. Then~\eqref{eq:row}
+is immediate from the definition of the infimum. The formal proof
+takes the combined bound to be continuous on $\R$. One can extend
+the multipliers constantly beyond the endpoints of $I$. On the upper
+side the formal result evaluates~\eqref{eq:moments} for the policy
+tables of Proposition~\ref{prop:formula}.
+
+The two archives linked on the first page separate the mathematical
+argument from the verification of four path inequalities. The
+mathematical archive proves Theorem~\ref{thm:finite}, the truncation
+bounds and the correctness of the path checker. It also checks the
+cost of the explicit policy at both source scales.
+
+For the numerical lower bounds the mathematical archive proves
+an implication. Its two hypotheses, one for each grid, state that
+every legal path has integer cost at least $T_j$ for each of the
+two priors in Table~\ref{tab:grids}. The computations archive proves
+these four inequalities and applies the implication. Thus the same
+four proofs give the lower bounds and approximation ratios in
+Theorem~\ref{thm:main} and Corollary~\ref{cor:reuse}.
+
+The following declarations are in the \texttt{Paper5} namespace.
+The last three rows show the results after the path hypotheses
+have been discharged.
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Statement & Lean declaration\\
+\hline
+Lemma~\ref{thm:rows} and the source comparison
+  & \texttt{lower\_of\_rows}, \texttt{cubic\_lower}\\
+Equivalence of the finite test and the path bound
+  & \texttt{checkFloor\_iff}\\
+Proposition~\ref{prop:formula} & \texttt{Feasible.policy\_formula}\\
+Theorem~\ref{thm:finite}, including all Borel competitors
+  & \texttt{finite\_certificate}\\
+Theorem~\ref{thm:main} given the four path bounds
+  & \texttt{benchmark\_of\_floors}\\
+\hline
+Theorem~\ref{thm:main} & \texttt{benchmark}\\
+Bounds~\eqref{eq:family} and both interval ratios
+  & \texttt{interval\_certificate}\\
+Optimum and policy bounds in~\eqref{eq:six} & \texttt{six\_policy}\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Reproducing the Verification}
+
+Extract the first archive. In \texttt{paper5-lean} run
+\begin{verbatim}
+    lake exe cache get
+    python verify.py
+\end{verbatim}
+For the full proof, extract the second archive into the same parent
+directory, merging the two \texttt{paper5-lean} folders. Keep the
+existing \texttt{.lake} directory and run
+\begin{verbatim}
+    python verify.py --full
+\end{verbatim}
+The first build checks 88 local modules. The second reuses these
+proofs and checks 161 additional modules. A full build from scratch
+can take several hours.
+
+The Python script checks the file hashes and schedules the builds.
+Lean checks the proofs, including the integer comparisons. The
+45 guarded axiom checks in the first archive and the nine in the
+second permit only propositional extensionality, classical choice
+and quotient soundness.
+
+\subsection{Scope}
+
+The finite conditions give sufficient bounds for every positive
+parameter pair. Their accuracy depends on the choice of grids and
+policies. Equation~\eqref{eq:six} illustrates the loss of accuracy
+when the same data are used at a different source variance. One
+source of loss is already visible in~\eqref{eq:shiftbound}.
+Each finite problem can choose its own encoder and decoder at each
+shift.
+The original problem requires a single pair across all shifts.
+Keeping more interval increments reduces the loss within a row
+and leaves this relaxation in place.

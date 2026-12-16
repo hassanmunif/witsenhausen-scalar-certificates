@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.lake/
+.lean/
+.vscode/
+paper/latex/*.aux
+paper/latex/*.log
+paper/latex/*.out
+paper/latex/*.blg
+paper/latex/*.fls
+paper/latex/*.fdb_latexmk
+paper/latex/*.synctex.gz
+paper/latex/main.pdf

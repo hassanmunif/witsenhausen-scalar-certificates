@@ -1,0 +1,27 @@
+name = "witsenhausen_benchmark"
+version = "1.0.0"
+keywords = ["math", "control-theory", "probability", "witsenhausen"]
+defaultTargets = ["Paper5Math"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "control_lean"
+
+[[lean_lib]]
+name = "Frontier"
+
+[[lean_lib]]
+name = "Paper5Math"
+
+[[lean_lib]]
+name = "Paper5Computations"

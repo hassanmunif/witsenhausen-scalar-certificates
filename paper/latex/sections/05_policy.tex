@@ -1,0 +1,153 @@
+\section{Upper Bounds from a Fixed Policy}\label{sec:upper}
+
+\subsection{Dependence on the Source Variance}
+
+Let $U=X_0/\sigma$, so that $U$ is standard normal and independent
+of $Z$. Fix Borel functions $F,g$ and use the encoder
+$f_\sigma(x)=F(x/\sigma)$. Then $X_1=F(U)$ has the same law at
+every $\sigma$. Write
+\[
+ a=\E[F(U)^2],\qquad b=\E[UF(U)],\qquad
+ c=\E[(F(U)-g(F(U)+Z))^2].
+\]
+If $a,c$ are finite, so is $b$ by Cauchy--Schwarz. Expanding
+$\E[(F(U)-\sigma U)^2]$ gives
+\begin{equation}\label{eq:moments}
+ J_{k,\sigma}(f_\sigma,g)=k^2(\sigma^2-2b\sigma+a)+c.
+\end{equation}
+Thus three numbers suffice for every $k,\sigma>0$. To obtain an
+upper bound we need upper estimates of $a,c$ and a lower estimate
+of $b$. We next compute these moments for a class of policies that
+includes the pair in Theorem~\ref{thm:main}.
+
+\subsection{Gaussian Moments for a Policy Table}
+
+Take $F$ to be an odd step function and $g$ an odd piecewise affine
+function. On each positive half-line the nondecreasing cuts start at
+zero. Use cells open on the left and closed on the right, with a final
+unbounded cell, and set both functions to zero at zero. These policies
+have finite cost since the encoder is bounded and the decoder has at
+most linear growth.
+
+For integer tables use scales $D_0=10^3$ and $C_0=10^5$. An
+encoder entry $(x,s)$ sets $f_\sigma$ to $s/D_0$ on the cell starting
+at $\sigma x/D_0$. A decoder entry $(y,u,v)$ specifies
+\begin{equation}\label{eq:decoder}
+ g(t)=[u+v(t-y/D_0)]/C_0
+\end{equation}
+on the cell starting at $y/D_0$.
+
+\begin{proposition}\label{prop:formula}
+For a source cell with standardized endpoints
+$\alpha=x/D_0$, $\beta=x'/D_0$, write
+$p=\Phi(\beta)-\Phi(\alpha)$ and $m=\ph(\alpha)-\ph(\beta)$.
+For these tables the two terms in~\eqref{eq:moments} are
+\begin{align}
+ \sigma^2-2b\sigma+a &=\sigma^2+\frac{2}{D_0^2}
+       \sum_{\text{source cells}}s[sp-2\sigma D_0 m],\label{eq:first}\\
+ c &=\frac{2}{(C_0D_0)^2}
+ \sum_{\text{source cells}}p
+ \sum_{\text{observation cells}}\big[B(s,y)+B(-s,y)\big].
+ \label{eq:estimation}
+\end{align}
+Both sums use the positive lists. The quantity $B$ is given
+in~\eqref{eq:second} below.
+\end{proposition}
+
+\begin{IEEEproof}
+Expand the squared displacement, use $\E X_0^2=\sigma^2$ and the
+first moment $\sigma m$ on one cell, and reflect to
+obtain~\eqref{eq:first}.
+
+For a signed signal $s'/D_0$ with $s'=\pm s$ and an observation cell
+from $y/D_0$ to $y'/D_0$, put
+\[
+ \ell=y-s',\qquad j=y'-s',\qquad r=C_0s'-D_0u+v\ell.
+\]
+The estimation error on this cell is $(r-D_0vZ)/(C_0D_0)$.
+Let $B(s',y)$ be the integral of $(r-D_0vZ)^2$ over
+$\ell/D_0<Z\le j/D_0$ under the standard Gaussian law. Since
+$\ph'(z)=-z\ph(z)$ and $(z\ph(z))'=(1-z^2)\ph(z)$,
+\begin{align}
+ B(s',y)
+ &= (r^2+D_0^2v^2)\big[\Phi(j/D_0)-\Phi(\ell/D_0)\big]\notag\\
+ &\quad+D_0v(v\ell-2r)\ph(\ell/D_0)-D_0v(vj-2r)\ph(j/D_0).
+ \label{eq:second}
+\end{align}
+At $+\infty$ the distribution function equals one in the limit,
+while both $\ph(z)$ and $z\ph(z)$ tend to zero.
+Both signs of the signal contribute to the positive observation
+half-line. Reflection supplies the factor two in~\eqref{eq:estimation}.
+\end{IEEEproof}
+
+In particular $a=2\sum s^2p/D_0^2$ and $b=2\sum sm/D_0$.
+These sums and~\eqref{eq:estimation} use only standardized source
+cuts. Changing $k$ alone leaves both policies unchanged.
+
+\subsection{Integer Bounds on the Three Moments}\label{sub:policychecks}
+
+Check that each integer list is nonempty, its first cut is zero and
+its cuts are nondecreasing. At scale $P_0=10^{18}$, take $A_0,A_1,Q$
+to be the three integer sums obtained by rounding upwards as detailed
+below. They satisfy
+\begin{align}
+ P_0\sum s^2p &\le A_0,\qquad
+ -2P_0D_0\sum s m \le A_1,\label{eq:controltotals}\\
+ P_0^2\sum p\sum_y\big[B(s,y)+B(-s,y)\big]&\le Q.
+ \label{eq:risktotal}
+\end{align}
+The outer sums are over positive source cells. Use the Gaussian
+enclosures in Section~\ref{sub:arithmetic}. Take the upper endpoint of the distribution function at the right
+cut and the lower endpoint at the left cut for each probability
+difference. For a signed coefficient multiplying a density value,
+use the endpoint giving the larger product. In~\eqref{eq:risktotal}
+apply this rule first to~\eqref{eq:second}, then multiply by the
+upper bound on the source probability. Both factors are
+nonnegative. The infinite endpoint contributes no density term.
+
+Substitution into~\eqref{eq:moments} gives the policy bound
+\begin{equation}\label{eq:ceiling}
+ \mathcal U(k,\sigma)=k^2\left(\sigma^2+
+ \frac{2(A_0+\sigma A_1)}{P_0D_0^2}\right)
+ +\frac{2Q}{(P_0C_0D_0)^2}.
+\end{equation}
+Here $A_1$ bounds a signed quantity. Its coefficient in
+\eqref{eq:ceiling} is positive for every $k,\sigma>0$.
+
+\subsection{A Finite Certificate for Both Bounds}\label{sub:certificate}
+
+To make the source comparison of Section~\ref{sub:source} finite,
+use $M=2.506629$ and nonnegative rational numbers $t_i$ such that
+$\sigma^2t_i^2\ge x_i^2$. Round $e^{-t_i^2/2}$ down by the rule of
+Section~\ref{sub:arithmetic}, using a common output scale. This gives
+$E_i\le e^{-x_i^2/(2\sigma^2)}$ as required in~\eqref{eq:prior}.
+
+\begin{theorem}[Finite certification]\label{thm:finite}
+Let $k,\sigma>0$. On a symmetric row as in Section~\ref{sub:source}
+choose two lists of masses satisfying~\eqref{eq:prior} and a finite
+family of grids as in Section~\ref{sub:meshchecks}.
+For any nonnegative multipliers satisfying~\eqref{eq:finitebudgets}
+put $H_j=\sum_l u_{jl}V_{lj}$, with $V_{lj}$ given
+by~\eqref{eq:meshfloor}. For any table as in Section~\ref{sub:policychecks},
+the resulting pair is Borel,
+has finite cost and satisfies
+\begin{equation}\label{eq:finite}
+ \mathcal L_\sigma(H_0,H_1)\le\J(k,\sigma)
+ \le J_{k,\sigma}(f_\sigma,g)\le\mathcal U(k,\sigma).
+\end{equation}
+The lower bound applies to every Borel pair, including pairs
+of infinite cost.
+\end{theorem}
+
+\begin{IEEEproof}
+Section~\ref{sub:meshchecks} gives~\eqref{eq:tests} on each grid.
+The multipliers give~\eqref{eq:combinedprior}, so~\eqref{eq:combine}
+bounds the infimum from below. The table gives a feasible pair, and
+\eqref{eq:controltotals}--\eqref{eq:risktotal} bound its cost by
+\eqref{eq:ceiling}.
+\end{IEEEproof}
+
+For rational inputs every condition can be checked with integer and
+rational arithmetic. The grid bounds and the three policy totals can
+be reused at new parameters whenever the source and coefficient
+comparisons still hold.

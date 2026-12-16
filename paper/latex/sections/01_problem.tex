@@ -1,0 +1,172 @@
+\section{Introduction}
+
+\IEEEPARstart{I}{n} Witsenhausen's counterexample~\cite{Witsenhausen},
+the first controller pays to move a random state. Moving several
+nearby states to the same level can make that level easier to estimate.
+A good pair of policies gives an upper bound on the best attainable
+cost. To certify how close it is to optimal we also need a lower
+bound that holds for every pair of policies.
+
+Let $k,\sigma>0$ and let $X_0\sim\mathcal N(0,\sigma^2)$ and
+$Z\sim\mathcal N(0,1)$ be independent. The first controller sets
+$X_1=f(X_0)$. The second observes only $Y=X_1+Z$ and estimates $X_1$
+by $g(Y)$ (Fig.~\ref{fig:setup}). We write
+\begin{equation}\label{eq:cost}
+ J_{k,\sigma}(f,g)=\E\!\left[k^2(X_1-X_0)^2+(X_1-g(Y))^2\right],
+ \qquad \J(k,\sigma)=\inf_{f,g}J_{k,\sigma}(f,g)
+\end{equation}
+over Borel maps $f,g\colon\R\to\R$. Thus the first action is
+$f(x)-x$. Costs can be infinite. The zero policies show that
+$\J(k,\sigma)\le k^2\sigma^2$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  controller/.style={draw=navy,fill=navy!4,semithick,minimum width=2.35cm,
+                     minimum height=0.76cm,inner sep=3pt},
+  signal/.style={-{Stealth[length=2.1mm]},semithick}
+]
+ \node[controller] (first) at (-3.7,0) {Controller~1};
+ \node[controller] (second) at (3.7,0) {Controller~2};
+ \node[circle,draw,semithick,minimum size=5.5mm,inner sep=0pt] (sum) at (0,0) {$+$};
+ \draw[signal] (-7.85,0) -- node[above] {$X_0\sim\mathcal N(0,\sigma^2)$} (first);
+ \draw[signal] (first) -- node[above] {$X_1=f(X_0)$} (sum);
+ \draw[signal] (0,1.05) node[above] {$Z\sim\mathcal N(0,1)$} -- (sum);
+ \draw[signal] (sum) -- node[above] {$Y=X_1+Z$} (second);
+ \draw[signal] (second) -- node[above] {$\widehat X_1=g(Y)$} (7.85,0);
+\end{tikzpicture}
+\caption{The scalar problem. The first controller's output is both
+the channel input and the quantity to be estimated.}
+\label{fig:setup}
+\end{figure}
+
+\subsection{Main Results}\label{sub:main}
+
+Suppose the source takes finitely many values on a grid. Translating
+all these values by the same amount leaves the optimum unchanged.
+The controllers can translate the transmitted signal and the estimate
+by that amount as well. Averaging over one grid spacing gives a
+comparison with the Gaussian problem.
+
+Write $V_k(p)$ for the infimum in~\eqref{eq:cost} when the source has
+probability mass function $p$. The observation noise is unchanged.
+Let $\rho_\sigma$ be the density of $\mathcal N(0,\sigma^2)$.
+
+\begin{theorem}[Comparison with finite sources]\label{thm:transfer}
+Let $k,\sigma>0$. Consider finitely many source laws $p_j$ on a common
+finite row of points spaced $d>0$ apart, with control weights $k_j>0$.
+Put $I=[-d/2,d/2]$. Suppose that nonnegative continuous functions
+$\theta_j$ on $I$ satisfy, for every point $x$ of the row and $z\in I$,
+\begin{equation}\label{eq:budgets}
+ \sum_j\theta_j(z)p_j(x)\le\rho_\sigma(x+z),\qquad
+ \sum_j\theta_j(z)k_j^2p_j(x)\le k^2\rho_\sigma(x+z).
+\end{equation}
+Then
+\begin{equation}\label{eq:integrated}
+ \J(k,\sigma)\ge \sum_j V_{k_j}(p_j)\int_I\theta_j(z)\dd z .
+\end{equation}
+\end{theorem}
+
+The first inequality accounts for estimation, the second for
+displacement. They coincide if all $k_j=k$. A useful case is to take
+two control weights on opposite sides of $k$. We can then trade a
+larger displacement coefficient in one problem for a smaller one
+in the other. Any lower bound on $V_{k_j}(p_j)$ can be used
+in~\eqref{eq:integrated}.
+
+\begin{theorem}[Scalar benchmark]\label{thm:main}
+There is a pair of policies $(f_5,g)$ for which
+\begin{equation}\label{eq:bracket}
+ \Ldec\le\J(1/5,5)
+ \le J_{1/5,5}(f_5,g)\le\Udec.
+\end{equation}
+In particular, $J_{1/5,5}(f_5,g)\le\Rdec\,\J(1/5,5)$.
+Both policies are odd. On the positive half-line $f_5$ is constant
+on each of $\nx$ cells and $g$ is affine on each of $\ny$ cells.
+\end{theorem}
+
+Up to reflection, the lower bound uses two laws on 39 points and
+two control weights. An estimate on ten additional cells brings
+the relative gap below $0.9\%$. For the next result we retain the same four finite problems
+and use only the 39 central cells.
+
+\begin{samepage}
+\begin{corollary}[Reuse of the certificate]\label{cor:reuse}
+For $0.168\le k\le0.2002$ the same pair satisfies
+\begin{equation}\label{eq:family}
+  3.64472 k^2+0.01964385
+  \le \J(k,5)\le J_{k,5}(f_5,g)
+  \le 3.371098 k^2+0.03207907 .
+\end{equation}
+Its cost is less than $1.04\J(k,5)$ throughout this interval
+and less than $1.01\J(k,5)$ for $0.1987\le k\le0.2002$.
+With $f_6(x)=f_5(5x/6)$ and the same decoder,
+\begin{equation}\label{eq:six}
+ 0.137931545174886\le\J(1/5,6)
+ \le J_{1/5,6}(f_6,g)\le0.208926394498120 .
+\end{equation}
+\end{corollary}
+\end{samepage}
+
+The decimals in Theorem~\ref{thm:main} and Corollary~\ref{cor:reuse}
+are exact rationals. Varying $k$
+changes how we combine the four bounds. Varying $\sigma$ changes the
+source density in~\eqref{eq:budgets}. For the upper bound, rescaling the
+encoder thresholds keeps the distribution of the transmitted signal
+fixed. Only the displacement cost changes.
+
+\subsection{Prior Work}
+
+Witsenhausen~\cite[Th.~3]{Witsenhausen} gave the second controller
+the magnitude of the initial state, leaving two possible source values.
+Wu and Verd\'u~\cite{WuVerdu} developed this idea using mixtures of
+two-point distributions. Grover, Park, and Sahai~\cite{GroverParkSahai}
+proved constant-factor bounds for all parameters and finite dimensions.
+At the scalar benchmark, Mergen, Varma, and Munif~\cite[Lemma~1 and Th.~1]{Mergen}
+reveal the residue of the source modulo a spacing $d$. This leaves a
+chain of equally spaced states. Their computer-assisted bound of $0.151612$ uses
+weighted binary comparisons and a refinement on short groups of levels.
+
+Table~\ref{tab:history} distinguishes lower bounds from policy
+evaluations. Tseng and Tang~\cite[Sec.~IV and Table~I]{TsengTang}
+report a cost slightly below our upper endpoint on discretized,
+bounded supports. We evaluate a different pair on the entire real
+line, with explicit bounds on the Gaussian integration errors.
+
+\begin{table}[!ht]
+\caption{Selected comparisons at $(k,\sigma)=(0.2,5)$.
+The approximate evaluations of earlier converses are from
+\cite[Table~I]{Mergen}. The two entries for~\eqref{eq:bracket}
+are rounded outwards.}\label{tab:history}
+\centering
+\begin{tabular}{llr}
+\hline
+Source & Quantity & Value\\
+\hline
+Witsenhausen~\cite{Witsenhausen} & Two-point lower bound & $\approx0.021$\\
+Grover, Park, and Sahai~\cite{GroverParkSahai} & Scalar lower bounds
+  & $\approx0.028,\ \approx0.034$\\
+Mergen, Varma, and Munif~\cite[Th.~1]{Mergen} & Computer-assisted lower bound & $0.151612$\\
+Equation~\eqref{eq:bracket} & Lower bound & $0.165435159$\\
+\hline
+Tseng and Tang~\cite{TsengTang} & Numerical policy cost & $0.166897$\\
+Equation~\eqref{eq:bracket} & Policy upper bound & $0.166922975$\\
+\hline
+\end{tabular}
+\end{table}
+
+The main computational difficulty is to bound a finite problem with
+many source points. Even after ordering the transmitted levels, the
+number of possible lists grows rapidly. We show that the estimation
+error is a sum of nonnegative contributions from intervals of the
+list. Keeping only short intervals gives a lower bound that can be
+computed by a dynamic program.
+
+Section~\ref{sec:reduction} proves Theorem~\ref{thm:transfer} and
+constructs the two source laws. Sections~\ref{sec:intervals}
+and~\ref{sec:finite} bound the finite problems. Section~\ref{sec:upper}
+evaluates a policy pair and gathers the finite conditions in
+Theorem~\ref{thm:finite}. Section~\ref{sec:application} proves
+Theorem~\ref{thm:main} and Corollary~\ref{cor:reuse}.
+Section~\ref{sec:replay} describes the arithmetic and Lean verification.

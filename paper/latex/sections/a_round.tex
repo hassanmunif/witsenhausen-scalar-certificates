@@ -1,0 +1,129 @@
+\section{Proof of the Rounding Lemma}\label{app:round}
+
+We prove Lemma~\ref{lem:round}. Write $Z$ for a standard normal
+variable and define
+\[
+ S_G(u)=\E[Z(G(u+Z)-u)],\qquad
+ M_G(u)=\E[Z^3(G(u+Z)-u)].
+\]
+We may replace the subtracted $u$ by $G(u)$ in either moment.
+Thus both are nonnegative by monotonicity. The linear growth bound
+justifies all integrations below. The same change of variables as
+in Section~\ref{sec:reduction} proves continuity of $S_G$ and $R_G$.
+
+\subsection{Two Gaussian Comparisons}
+
+Put $H(z)=G(u+z)-G(u)$. For $d'\ge0$, translation gives
+\begin{align*}
+ \E[G(u+Z+d')-G(u+Z-d')]
+ &=2e^{-{d'}^2/2}\E[H(Z)\sinh(d'Z)]\\
+ &\ge2d'(1-{d'}^2/2) S_G(u).
+\end{align*}
+For $0\le d'\le1$ it also gives
+\begin{align*}
+ \frac{S_G(u+d')+S_G(u-d')}{2}
+ &=e^{-{d'}^2/2}\E\!\left[
+ H(Z)\big(Z\cosh(d'Z)-d'\sinh(d'Z)\big)\right]\\
+ &\ge (1-2{d'}^2) S_G(u).
+\end{align*}
+Indeed $zH(z)\ge0$, $|\sinh x|\le |x|\cosh x$, and
+$(1-{d'}^2)(1-{d'}^2/2)\ge1-2{d'}^2$.
+
+Put $h_j=h2^{-j}$, $\delta_j=h_j/4$, $t_j=(h^2-h_j^2)/12$.
+Let $p_0=\ph$ and
+\[
+ p_{j+1}(z)=\tfrac12\big[p_j(z-\delta_j)+p_j(z+\delta_j)\big],\qquad
+ D_j(G,u)=\int_{\R}p_j(z)(u-G(u+z))^2\dd z .
+\]
+Each $p_j$ is a finite mixture of Gaussian translates. For
+$0\le d'\le h/4$, the two comparisons imply
+\begin{align}
+ &\int_{\R}p_j(z)\big[G(u+z+d')-G(u+z-d')\big]\dd z
+ \nonumber\\[-1mm]
+ &\hspace{25mm}\ge 2d'(1-{d'}^2/2-2t_j) S_G(u).
+ \label{eq:plusminus}
+\end{align}
+For the induction step average the bounds at $u\pm\delta_j$.
+The factor $1-{d'}^2/2-2t_j$ is positive, and its product with
+$1-2\delta_j^2$ is at least $1-{d'}^2/2-2t_{j+1}$.
+
+\subsection{Simultaneous Rounding}
+
+Take $\gamma=(1-c)(1-4t)$ or $\gamma=0$. On the grid $r_0+h_j\Z$
+we claim
+\begin{equation}\label{eq:dyadic}
+ B\le\sum_i w_i\left[c(u_i-bx_i)^2+D_j(G,u_i)
+     +(1+c)^2t_j-2\gamma t_j S_G(u_i)\right].
+\end{equation}
+The case $j=0$ is~\eqref{eq:lattice}. Given a list on the next grid,
+round all levels down, or all up, to the current grid. Each list
+remains ordered. Use~\eqref{eq:dyadic} with
+$G_\delta(y)=G(y+\delta)-(1+c)\delta$, where $\delta=\delta_j$ for
+rounding down and $\delta=-\delta_j$ for rounding up. At a given
+coordinate let $u$ be the fine level and $v$ its rounded value.
+If $u$ is on the current grid then $v=u$. Otherwise $v=u-2\delta$.
+Writing $\epsilon=v+\delta-u$ gives
+\[
+ v-G_\delta(v+z)=u-G(u+z+\epsilon)+q'\epsilon,
+ \qquad
+ q'=\begin{cases}1+c & v=u,\\ 1-c & v\ne u.\end{cases}
+\]
+In either case $\epsilon$ takes the two signs of $\delta_j$.
+The average of the two squared losses, integrated against $p_j$,
+equals $D_{j+1}(G,u)+{q'}^2\delta_j^2$ plus the cross term
+\[
+ -q'\delta_j\int_{\R}p_j(z)
+       [G(u+z+\delta_j)-G(u+z-\delta_j)]\dd z .
+\]
+The average displacement cost increases by zero in the first case
+and by $4c\delta_j^2$ in the second. Since $(1-c)^2+4c=(1+c)^2$,
+the two cases give the same total quadratic allowance.
+
+The translated moments $S_{G_\delta}(v)$ are $S_G(u+\epsilon)$.
+Using their average and~\eqref{eq:plusminus}, the total subtraction
+from the upper estimate is at least
+\[
+ 2\big[\gamma t_j(1-2\delta_j^2)
+       +(1-c)\delta_j^2(1-2t)\big] S_G(u)
+ \ge 2\gamma t_{j+1}S_G(u).
+\]
+Here $\delta_j^2/2+2t_j\le2t$ and
+$(1-4t)(1+2t_j)\le1-2t$. This completes the induction.
+
+\subsection{Dilation and the Choice of Decoder}
+
+Direct induction gives
+\begin{equation}\label{eq:density}
+ p_j(z)\le\ph(z)\exp\big\{t_jz^2/2-(1-t)t_j/2\big\}.
+\end{equation}
+Averaging the two translates of the right side multiplies it by
+$e^{-(1-t_j)\delta_j^2/2}\cosh((1-t_j)z\delta_j)$.
+Use $\cosh x\le e^{x^2/2}$ and $0\le t_j\le t<1$.
+For any admissible $g_\alpha$ let $G(y)=b\,g_\alpha(y/b)$. By
+$b^2(1-t)\ge1$ we have
+\[
+ D_j(G,u)\le b^3 e^{-(1-t)t_j/2} R_{g_\alpha}(u/b).
+\]
+Apply~\eqref{eq:dyadic} to the levels $bs_i$ rounded down to
+$r_0+h_j\Z$ and let $j\to\infty$. With $\gamma=0$ and $g_\alpha=g$,
+dropping the exponential factor proves the first assertion.
+
+For the other choice use $b e^{-(1-t)t/2}\le m$ and
+$g_\alpha(y)=(1-\alpha)g(y)+\alpha y$, where $\alpha=\gamma tb/m\in[0,1]$.
+After the limit, the two terms involving $G$ at a level $s$ are
+bounded above by
+\[
+ b^2m\left[R_{g_\alpha}(s)-2\alpha\,S_G(bs)/b^3\right].
+\]
+Since $\ph(bz)\ge(1-\kappa z^2/2)\ph(z)$ and
+$z(g_\alpha(s+z)-g_\alpha(s))\ge0$, changing variables gives
+$S_G(bs)/b^3\ge S_{g_\alpha}(s)-\kappa M_{g_\alpha}(s)/2$.
+Now
+\begin{align*}
+ R_{g_\alpha}&=(1-\alpha)^2 R_g+2\alpha(1-\alpha)S_g+\alpha^2,\\
+ S_{g_\alpha}&=(1-\alpha)S_g+\alpha,\qquad
+ M_{g_\alpha}=(1-\alpha)M_g+3\alpha .
+\end{align*}
+Thus $S_g$ cancels. Using $2M_g\le L R_g+15/L$ from
+$\E Z^6=15$ and $cb^2=(c/b)b^3$ gives exactly
+\eqref{eq:real} with~\eqref{eq:allowance} and~\eqref{eq:eta}.

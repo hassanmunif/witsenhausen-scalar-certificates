@@ -1,0 +1,138 @@
+\section{An Interval Decomposition of Squared Error}\label{sec:intervals}
+
+To prove~\eqref{eq:tests} we need a way to bound the estimation cost
+on a long list by computations on its sublists. Let $s_0\le\cdots\le s_{n-1}$ be real levels and let $w_i>0$.
+For $0\le i\le j<n$, define the unnormalized variance
+\begin{equation}\label{eq:scatter}
+ \mathcal V_{ij}\coloneqq\min_{z\in\R}\sum_{k=i}^j w_k(s_k-z)^2
+    =\sum_{k=i}^j w_k s_k^2
+       -\frac{\big(\sum_{k=i}^j w_k s_k\big)^2}{\sum_{k=i}^j w_k}.
+\end{equation}
+Set $\mathcal V_{ij}=0$ for an empty interval. For $i<j$, let
+\begin{equation}\label{eq:increment}
+ \Delta_{ij}\coloneqq \mathcal V_{ij}-\mathcal V_{i,j-1}-\mathcal V_{i+1,j}+\mathcal V_{i+1,j-1}.
+\end{equation}
+This is the change in the cost of adding the right endpoint when
+we also include the left one.
+
+For equal weights, $\Delta_{ij}\ge0$ is the adjacent Monge inequality
+for one-dimensional squared-error clustering~\cite{XWu}, \cite[Th.~2]{Monge}.
+For rational weights, scale to integers and repeat each level according
+to its weight. Summing the adjacent inequalities over the copies of
+the two endpoints gives the weighted inequality by cancellation.
+Continuity then covers arbitrary positive weights. We give a direct formula because we need
+a lower bound on each increment when the weights are enclosed in
+intervals.
+
+\begin{samepage}
+\begin{lemma}\label{lem:intervals}
+Every $\Delta_{ij}$ is nonnegative, and
+\begin{equation}\label{eq:telescope}
+ \sum_{0\le i<j<n}\Delta_{ij}=\mathcal V_{0,n-1}.
+\end{equation}
+More precisely, let $A=w_i$, $C=w_j$, and let $B$ be the mass strictly
+between $i$ and $j$. For $B>0$, denote the mean of the interior levels
+by $\mu$. For $B=0$ take $\mu=s_i$. In either case put
+$u=\mu-s_i$ and $v=s_j-\mu$. Then
+\begin{equation}\label{eq:charge}
+ \Delta_{ij}=\frac{AC}{A+B+C}
+ \left(\frac{A}{A+B}u^2+2uv+\frac{C}{B+C}v^2\right).
+\end{equation}
+\end{lemma}
+\end{samepage}
+
+\begin{IEEEproof}
+Sum~\eqref{eq:increment} first over $i<j$. The sum is
+$\mathcal V_{0j}-\mathcal V_{0,j-1}$ since a singleton has zero variance.
+Summing over $j$ gives~\eqref{eq:telescope}.
+
+For $B>0$, the interior contributes $\mathcal V_{i+1,j-1}+B(\mu-z)^2$
+to the loss at $z$. The first term cancels in~\eqref{eq:increment}.
+After translating $\mu$ to zero, we are left with three levels
+$-u,0,v$ of masses $A,B,C$. Substitution in~\eqref{eq:scatter} gives
+\[
+ \Delta_{ij}=\frac{ABu^2+AC(u+v)^2+BCv^2}{A+B+C}
+          -\frac{ABu^2}{A+B}-\frac{BCv^2}{B+C}.
+\]
+This simplifies to~\eqref{eq:charge}. For $B=0$ the two-level
+variance is $AC(s_j-s_i)^2/(A+C)$, as required. Order gives
+$u,v\ge0$, so every term in~\eqref{eq:charge} is nonnegative.
+\end{IEEEproof}
+
+The lemma permits two operations. We may discard any subset of the
+intervals. On each remaining interval we may decrease $A,C,u,v$ and
+increase $B$ in~\eqref{eq:charge}, keeping all entries nonnegative
+and the denominators positive. Indeed, the three fractions in the
+formula are nondecreasing in each endpoint mass and nonincreasing
+in $B$. Here the distances $u,v$ must be bounded separately when
+we replace $B$. Thus a sum of local lower estimates is a lower bound
+on the loss at \emph{any} common estimate $z$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1.6cm,y=.73cm,font=\small]
+  \foreach \i/\s in {0/0,1/0,2/1,3/1}{
+    \draw[black!25] (\i,0.12) -- (\i,-3.15);
+    \node[fill=white,inner sep=2pt] at (\i,0.35) {$\s$};
+  }
+  \node[anchor=east] at (-.35,.35) {Level};
+  \node[anchor=east] at (-.35,-.65) {Length $2$};
+  \node[anchor=east] at (-.35,-1.7) {Length $3$};
+  \node[anchor=east] at (-.35,-2.95) {Length $4$};
+  \foreach \a/\b/\y/\v in {1/2/-.65/2,0/2/-1.4/6,1/3/-2.0/6,0/3/-2.95/6}{
+    \draw[navy,thick] (\a,\y) -- node[midway,fill=white,inner sep=1pt] {$1/\v$} (\b,\y);
+    \fill[navy] (\a,\y) circle (1.7pt) (\b,\y) circle (1.7pt);
+  }
+  \node[anchor=west] at (3.4,.35) {Cumulative sum};
+  \node at (4.15,-.65) {$1/2$};
+  \node at (4.15,-1.7) {$5/6$};
+  \node at (4.15,-2.95) {$1$};
+\end{tikzpicture}
+\caption{The nonzero increments for four unit masses.
+The middle pair contributes $1/2$. The three longer intervals
+account for the remaining half of the error.}
+\label{fig:charges}
+\end{figure}
+
+Consider $m$ copies of zero followed by $m$ copies of
+one, all of unit mass. The full variance is $m/2$. Among adjacent
+pairs only the central pair contributes. Its increment is $1/2$ for
+every $m$. Fig.~\ref{fig:charges} shows how longer intervals recover the
+difference for $m=2$. Repeated levels cause no singularity in the
+decomposition.
+
+For a Gaussian observation $y$, we will use $w_i$ proportional to
+the prior mass of the $i$th level times its likelihood at $y$.
+The weights can therefore change with the observation. At each $y$
+there is just one sum in~\eqref{eq:telescope}. Even when two retained
+intervals overlap, each of their increments occurs once.
+
+\subsection{How Much Do Long Intervals Contribute?}
+
+Consider exact Gaussian weights $w_i=\exp(-x_i^2/(2\sigma^2))$.
+Fix $p\in\{1,2,\ldots\}$ and $D>0$.
+Let $\Delta_{ij}(y)$ use masses $w_i\ph(y-s_i)$. Write $R(s)$
+for the integral of the sum of all increments, and $R_{p,D}(s)$ for
+the same integral restricted to
+\[
+ j-i<p,\qquad |y-s_i|,|y-s_j|\le D .
+\]
+By~\eqref{eq:telescope}, $R(s)$ is the least estimation cost on the
+row. The following estimate concerns the loss at prescribed signals.
+
+\begin{proposition}\label{thm:truncation}
+Let $\delta=5d/\sigma\le2$, $T=p\delta\ge6$ and $D\ge T$.
+Uniformly in the length and origin of the row and its ordered levels,
+\begin{equation}\label{eq:uniformloss}
+ 0\le \delta[R(s)-R_{p,D}(s)]\le(1024+262144T)e^{-T^2/100}.
+\end{equation}
+If the signals have range at most $H$, one may replace $262144T$
+by $131072H$. The order $T e^{-T^2/100}$ for unrestricted lists is sharp.
+\end{proposition}
+
+Here $5$ sets the units of the source grid. The exponential equals
+$\exp[-(pd)^2/(4\sigma^2)]$ in the original coordinates.
+Appendix~\ref{app:truncation} proves the estimate and gives a matching
+example with a single jump. The numerical bound below uses only
+nonnegativity of the discarded increments. In particular, its
+validity is independent of the size of the right side of~\eqref{eq:uniformloss}.

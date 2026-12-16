@@ -1,0 +1,64 @@
+\section{Ten Additional Source Cells}\label{app:tail}
+
+Use $k=1/5$, $\sigma=5$, $\rho=\rho_5$ and $\ell_g=\ell_{1/5,g}$.
+For $-d/2\le z\le d/2$, put $x_i=(20+i)d+z$,
+$m_i(z)=\rho(x_i)$ and $H_i=\ell_g(x_i,u_i)$ for $0\le i\le4$.
+Here $u_i$ may be arbitrary. We compare the innermost point $x_0$
+with each of its four neighbors. The constants for these comparisons
+are as follows.
+\[
+\begin{array}{c|cc|cc}
+ i&A_i&P_i&10^4m_i(z)/m_0(z)\ \text{at most}&
+                         10^9m_i(0)\ \text{at least}\\ \hline
+ 1&3/5&.014&4468&11066\\
+ 2&2&.100&1918&4654\\
+ 3&7/2&.260&791&1880\\
+ 4&2&.140&313&729
+\end{array}
+\]
+
+For $y=|u_i-u_0|$ put $v=y/2$. Translating the two signals to
+$\pm v$ shows that the sum of their risks is at least twice the
+minimum error for the equally likely binary pair. Its conditional
+variance given observation $t$ is $v^2/\cosh^2(vt)$, and the density
+of the observation is $\ph(t)e^{-v^2/2}\cosh(vt)$. Hence the sum of
+the risks is at least
+\[
+ 2v^2 e^{-v^2/2}\E[1/\cosh(vZ)]\ge
+ F(y)\coloneqq \frac{y^2 e^{-y^2/8}}{2\sqrt{1+y^2/4}} .
+\]
+We used $\cosh x\le e^{x^2/2}$. Completing a square gives
+\begin{equation}\label{eq:binarytail}
+ A_iH_0+H_i\ge
+ \frac{A_i}{25(1+A_i)}(id-y)^2+\min(1,A_i) F(y)\ge P_i .
+\end{equation}
+
+For the last inequality use $1.003\le d\le1.004$.
+On $0\le y\le1$, we have $F(y)\ge7y^2/18$ by
+$e^{-y^2/8}\ge7/8$ and $\sqrt{1+y^2/4}\le9/8$. Substitute
+$d=1.003$ and minimize the resulting quadratic.
+Differentiation shows that $F$ increases up to $2\sqrt[4]{2}$ and
+decreases thereafter. On $[1,4.75]$ the endpoint values give
+$F\ge.260$. At $4.75,5,\ldots,6.5$ lower bounds for $1000F$ are
+\[
+ 260,\quad203,\quad156,\quad117,\quad87,\quad63,\quad45,\quad31.
+\]
+Use the next smaller bound on each intervening interval and evaluate
+the quadratic term at its left endpoint with $d=1.004$.
+For $y\ge6.5$ the quadratic term alone suffices.
+All endpoint comparisons use rational bounds on the square root and
+exponential.
+
+The mass ratios in the table follow from
+$m_i(z)/m_0(z)\le\exp(-i(39+i)d^2/50)$. In particular
+$\sum_{i=1}^4 A_i m_i(z)\le m_0(z)$. Multiplying~\eqref{eq:binarytail}
+by $m_i(z)$ and summing thus gives
+\[
+ \sum_{i=0}^4 m_i(z) H_i \ge \sum_{i=1}^4 P_i m_i(z).
+\]
+The five points on the other side are $-(20+i)d+z$, with masses
+$m_i(-z)$. The same proof applies to their own signals. By symmetry
+and $\cosh x\ge1$ we have
+$m_i(z)+m_i(-z)\ge2(1-z^2/50)m_i(0)\ge1.988\,m_i(0)$.
+Using the last column of the table, both sides together contribute at
+least $.000002407$ at each shift. Integration gives $.000002407d$.

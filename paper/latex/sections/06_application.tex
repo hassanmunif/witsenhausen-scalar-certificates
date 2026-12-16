@@ -1,0 +1,220 @@
+\section{The Benchmark and Reuse of the Certificate}\label{sec:application}
+
+We first prove Theorem~\ref{thm:main} at $\sigma=5$. We then
+vary $k$ and $\sigma$ separately to prove Corollary~\ref{cor:reuse}.
+
+\subsection{Four Integer Calculations}
+
+Take $x_i=(i-19)d$ for $0\le i\le38$ and $d=18809186749/18742124875$.
+Both grids in Table~\ref{tab:grids} have $m_o=1$, $b=Kh/d$,
+$S=125h^3$, $P=2^{32}$ and $c=\lambda b/25$. Hence
+$\gamma=\lambda/25$. Both use the same masses $\pi_{lji}=w_{ji}=p_{ji}/P$.
+Dividing each list by its total mass gives the two source laws
+used in our application of Theorem~\ref{thm:transfer}.
+
+To construct the priors take $t_i=|x_i|/5$ in Section~\ref{sub:certificate}.
+Compute a lower approximation to $e^{-x_i^2/50}$ at scale
+$2^{96}$ by Section~\ref{sub:arithmetic}, then round down to a
+multiple $E_i=b_i/P$ of $1/P$. Set
+\[
+ p_{0i}=\min\{P-1,\floor{b_iP_3(v_i)}\},\qquad
+ p_{1i}=\min\{P-1,\floor{b_iP_*(v_i)}\}.
+\]
+The two vectors satisfy~\eqref{eq:prior} and
+\begin{equation}\label{eq:masses}
+ \sum_i p_{0i}=53902467279,\qquad
+ \sum_i p_{1i}=53542871623.
+\end{equation}
+Lean checks each entry of both arrays.
+
+\begin{table}[!ht]
+\caption{Parameters and certified integer lower bounds for the two
+priors at both source scales. $R_0$ is the displacement limit, $W$ the observation radius
+in steps, and $p$ the maximum interval length.}\label{tab:grids}
+\centering
+\begin{tabular}{crrrrrrrr}
+\hline
+Grid & $\lambda$ & $h$ & $K$ & $R_0$ & $W$ & $p$ & $T_0$ & $T_1$\\
+\hline
+1 & $1$ & $.1004$ & $10$ & $43$ & $50$ & $13$ &
+$70\,957\,343\,743$ & $70\,478\,035\,155$\\
+2 & $.7$ & $.16746$ & $6$ & $25$ & $31$ & $10$ &
+$11\,432\,422\,755$ & $11\,354\,922\,475$\\
+\hline
+\end{tabular}
+\end{table}
+
+For grid $l$ and prior $j$ the root bound in Table~\ref{tab:grids}
+gives $B=ST_j/P$. Substitute this and the total masses
+in~\eqref{eq:masses} into~\eqref{eq:real} with the second
+allowance~\eqref{eq:allowance}. Denote the result by $V_{lj}$.
+Put $\bar V_l=\mathcal L_5(V_{l0},V_{l1})$. Exact rational arithmetic gives
+\begin{equation}\label{eq:summary}
+ \begin{array}{c|ccc}
+ l & 25\gamma_l & \eta_l\ \text{at most} & \bar V_l\ \text{at least}\\ \hline
+ 1 & 1 & 0.997984 & 0.16539312\\
+ 2 & 0.7 & 0.994415 & 0.12158635
+ \end{array}
+\end{equation}
+Table~\ref{tab:work} records the checks needed to obtain the four
+values. These checks are performed once.
+
+\begin{table}[!ht]
+\caption{Size of the lower-bound calculation. The samples count
+observation positions after reuse of common interval charges. Move
+checks include rejections of out-of-order symbols.}\label{tab:work}
+\centering
+\begin{tabular}{ccrrrr}
+\hline
+Grid & Prior & Histories & Move checks & Charges & Samples\\
+\hline
+1 & $0$ & $1\,181\,453$ & $3\,911\,697$ & $622\,690$ & $11\,012\,367$\\
+1 & $1$ & $1\,198\,960$ & $3\,973\,336$ & $632\,194$ & $11\,159\,140$\\
+2 & $0$ & $90\,913$ & $309\,788$ & $51\,630$ & $633\,451$\\
+2 & $1$ & $92\,243$ & $313\,616$ & $52\,175$ & $640\,160$\\
+\hline
+\multicolumn{2}{c}{Total} & $2\,563\,569$ & $8\,508\,437$ & $1\,358\,689$ & $23\,445\,118$\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Combining the Grids at the Benchmark}
+
+The two grids correspond to control weights
+$\sqrt{\gamma_1/\eta_1}\approx0.200202$ and
+$\sqrt{\gamma_2/\eta_2}\approx0.167801$. The target $k=0.2$ lies
+just below the first. Grid~1 alone uses the full displacement
+coefficient $\gamma_1=1/25$ but only a fraction $\eta_1<1$ of the
+estimation coefficient. Transferring a small part of the displacement
+coefficient to grid~2 lets us use more of the estimation coefficient.
+For both source laws take
+\begin{equation}\label{eq:fixedmix}
+ u_1=0.995227842220527,\qquad u_2=0.00681736825639.
+\end{equation}
+These numbers satisfy $u_1+0.7u_2=1$ and
+$u_1\eta_1+u_2\eta_2\le1$, using the exact values from~\eqref{eq:eta}.
+Thus~\eqref{eq:finitebudgets} holds for $k=1/5$. Using the rounded
+upper bounds on $\eta_l$ in~\eqref{eq:summary} would fail the second
+comparison for this choice of multipliers.
+
+With $H_j=u_1 V_{1j}+u_2 V_{2j}$, substitution of the unrounded
+fractions from~\eqref{eq:meshfloor} gives
+\begin{equation}\label{eq:central}
+ \mathcal L_5(H_0,H_1)=u_1\bar V_1+u_2\bar V_2
+ \ge 0.165432743979039 .
+\end{equation}
+Grid~1 alone gives $0.165393127$ rounded down. Even the combined
+bound in~\eqref{eq:central} falls just short of the desired accuracy.
+Dividing $\Udec$ by $0.165432743979039$ gives a ratio above $1.009$.
+
+The proof of Lemma~\ref{thm:rows} gives~\eqref{eq:central} for the
+contribution of the central cells to the cost of the ordered pair.
+Appendix~\ref{app:tail} bounds the contribution of ten further
+disjoint cells for that same pair. Adding before taking the full
+cost gives
+\[
+ \J(1/5,5)\ge 0.165432743979039+0.000002407d\ge\Ldec .
+\]
+
+\subsection{The Policy Table}\label{sub:table}
+
+The file \texttt{policy/table.txt} in the mathematical archive contains
+$\nx$ positive source cells and $\ny$ positive observation cells.
+The rows marked \texttt{X} and \texttt{Y} specify $f_5$ and $g$
+as in Section~\ref{sec:upper}. Figure~\ref{fig:policies} shows the resulting pair.
+\begin{figure}[!ht]
+\centering
+\input{policyplot}
+\caption{The two policies at $\sigma=5$. The horizontal variable is the source
+$x$ for $f_5(x)$ and the observation $t$ for $g(t)$. The right panel
+enlarges the first transition. Vertical segments mark jumps.}
+\label{fig:policies}
+\end{figure}
+
+With the decoder fixed, subtracting $k^2x^2$ makes the cost of each
+candidate signal affine in $x$. The lower envelope determines the
+switching points. With the signals fixed, each affine piece of the
+decoder can be fitted by least squares. Only the resulting integer
+lists enter the proof.
+
+The finite sums~\eqref{eq:controltotals} and~\eqref{eq:risktotal}
+over the source cells and the $\pairs$ signed combinations give
+\begin{align*}
+ A_0&=14060335110207970743248812,\\
+ A_1&=-4974957255158870076994000,\\
+ Q&=160395340788695606717158228785293180656040973924627.
+\end{align*}
+In particular $A_0+5A_1=-10814451165586379641721188$.
+It follows from~\eqref{eq:ceiling} that
+\begin{equation}\label{eq:fiveupper}
+ \mathcal U(k,5)\le 3.371098 k^2+0.03207907 .
+\end{equation}
+
+\begin{IEEEproof}[Conclusion of the proof of Theorem~\ref{thm:main}]
+Using the three integers before rounding gives
+$\mathcal U(1/5,5)\le\Udec$. Together with the central and
+tail estimates this proves~\eqref{eq:bracket}. Finally,
+$\Udec\le\Rdec\cdot\Ldec$.
+\end{IEEEproof}
+
+\subsection{Changing the Control Weight}
+
+Set $\tau=25k^2$. With $e_1=0.997984$ and $e_2=0.994415$ define
+\begin{equation}\label{eq:weights}
+ u_1=\frac{e_2 \tau-0.7}{e_2-0.7 e_1},
+ \qquad
+ u_2=\frac{1-e_1 \tau}{e_2-0.7 e_1}.
+\end{equation}
+For every $k$ in~\eqref{eq:family}, we have $0.7/e_2\le \tau\le1/e_1$.
+Thus $u_1,u_2$ are nonnegative. They satisfy
+\[
+ u_1\gamma_1+u_2\gamma_2=k^2,\qquad
+ u_1\eta_1+u_2\eta_2\le u_1 e_1+u_2 e_2=1.
+\]
+Use $H_j=u_1 V_{1j}+u_2 V_{2j}$ in~\eqref{eq:combine}.
+Linearity and~\eqref{eq:summary} yield
+\[
+ \J(k,5)\ge u_1 \bar V_1+u_2 \bar V_2
+ \ge 0.16539312 u_1+0.12158635 u_2
+ \ge 3.64472 k^2+0.01964385 .
+\]
+For example, at $k=0.18$ the lower bound is $0.137732778$.
+Simply scaling the benchmark lower bound by $(0.18/0.2)^2$
+gives less than $0.13401$.
+
+There is a useful interpretation of~\eqref{eq:weights}. The
+function $t\mapsto\J(\sqrt{t},5)$ is concave on $t>0$ as
+the infimum of affine functions. Dividing each grid inequality
+by $e_l$ gives a lower bound $\bar V_l/e_l$ at $t=\gamma_l/e_l$.
+The combination above traces the chord between those two bounds.
+The endpoints of~\eqref{eq:family} are rounded inwards from
+the range of feasible multipliers. They need not be transition
+points for the optimal policies.
+
+Combining the lower bound with~\eqref{eq:fiveupper} gives
+\eqref{eq:family}. For either factor $1.04$ or $1.01$, multiply
+the lower expression by the factor and subtract the upper one.
+The result is increasing in $k^2$ and is positive at $k=0.168$
+or $k=0.1987$, respectively.
+
+\subsection{Changing the Source Variance}
+
+Keep $k=1/5$ and take $\sigma=6$. The integer priors, the meshes
+and the multipliers~\eqref{eq:fixedmix} remain unchanged. The source
+calculation now uses $t_i=|x_i|/6$ and $v_i=x_i d/72$. Recomputing $E_i$
+and the two polynomial values at each of the 39 points verifies
+\eqref{eq:prior} for all 78 original weights. This check is needed
+because the density and the cubic coefficients both change with
+$\sigma$. None of the path inequalities depends on these new values.
+
+\begin{IEEEproof}[Conclusion of the proof of Corollary~\ref{cor:reuse}]
+The preceding subsection gives the claims at $\sigma=5$.
+With the same $H_j$ as in~\eqref{eq:central},
+\[
+ \mathcal L_6(H_0,H_1)\ge0.137931545174886,\qquad
+ \mathcal U(1/5,6)\le0.208926394498120 .
+\]
+The encoder is $f_6(x)=f_5(5x/6)$. Its transmitted levels and
+the decoder are unchanged. Theorem~\ref{thm:finite} therefore
+gives~\eqref{eq:six}.
+\end{IEEEproof}

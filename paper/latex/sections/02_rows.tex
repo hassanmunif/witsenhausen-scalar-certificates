@@ -1,0 +1,202 @@
+\section{From Finite Sources to a Gaussian Source}\label{sec:reduction}
+
+\subsection{Translation of the Policies}
+
+Write $\ph$ and $\Phi$ for the standard normal density and distribution
+function, so $\rho_\sigma(x)=\ph(x/\sigma)/\sigma$. For a signal $s$,
+write the estimation error and the conditional cost as
+\begin{equation}\label{eq:risk}
+ R_g(s)=\int_{\R}\ph(t)(s-g(s+t))^2\dd t,\qquad
+ \ell_{k,g}(x,s)=k^2(s-x)^2+R_g(s).
+\end{equation}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:transfer}]
+Fix a Borel pair $(f,g)$ and $z\in I$. On the finite source use
+\[
+ f_z(x)=f(x+z)-z,\qquad g_z(y)=g(y+z)-z .
+\]
+When the source is $x$, the transmitted signal and the estimate
+are both shifted by $-z$ from their values in the original problem
+at $x+z$. Thus
+\[
+ V_{k_j}(p_j)\le\sum_x p_j(x)\ell_{k_j,g}(x+z,f(x+z)).
+\]
+Multiply by $\theta_j(z)$ and sum over $j$. Apply the first inequality
+in~\eqref{eq:budgets} to the estimation error and the second to the
+squared displacement. Both are nonnegative, so
+\begin{equation}\label{eq:shiftbound}
+ \sum_j\theta_j(z)V_{k_j}(p_j)
+ \le \sum_x\rho_\sigma(x+z)\ell_{k,g}(x+z,f(x+z)).
+\end{equation}
+All costs are nonnegative integrals, with zero weight contributing
+zero even for infinite cost. As $z$ ranges over $I$, the points
+$x+z$ sweep cells with disjoint interiors. The integral of the right
+side is exactly the contribution of these cells to
+$J_{k,\sigma}(f,g)$. Taking the infimum proves~\eqref{eq:integrated}.
+\end{IEEEproof}
+
+For a single law $p$ at weight $k$, the largest possible multiplier is
+\[
+ \theta(z)=\min_{x:\,p(x)>0}\frac{\rho_\sigma(x+z)}{p(x)}.
+\]
+A small ratio at one point limits the contribution of the entire
+row. Using several laws lets the relative masses change with $z$.
+Below we obtain this variation from two laws and their reflections.
+
+\subsection{Ordered Signals}
+
+A finite source still allows arbitrary real transmitted levels
+and an arbitrary Borel decoder. We show why it suffices to study
+ordered levels. We call a decoder \emph{admissible} if it is
+nondecreasing and $|g(y)|\le A|y|+B$ for some $A,B\ge0$.
+
+Index the row by $x_0<\cdots<x_{n-1}$. The following form of
+Theorem~\ref{thm:transfer} also allows the relative weights of
+the two errors to vary from point to point.
+
+\begin{lemma}[Separate coefficients]\label{thm:rows}
+In~\eqref{eq:budgets} replace $p_j(x_i)$ in the first inequality by
+$E_{ji}$ and $k_j^2p_j(x_i)$ in the second by $C_{ji}$.
+Then~\eqref{eq:integrated} holds with $V_{k_j}(p_j)$ replaced by
+any $V_j$ satisfying
+\begin{equation}\label{eq:row}
+ V_j\le\sum_i\left[C_{ji}(s_i-x_i)^2+E_{ji}R_g(s_i)\right]
+\end{equation}
+for every $s_0\le\cdots\le s_{n-1}$ and every admissible $g$.
+\end{lemma}
+
+\begin{IEEEproof}
+It suffices to treat a nondecreasing encoder and an admissible decoder.
+Start with any finite-cost pair. Then $X_1$
+has finite second moment. For its law $Q$, replacing the decoder by
+\[
+ g(y)=\frac{\int s\ph(y-s)\dd Q(s)}{\int\ph(y-s)\dd Q(s)}
+\]
+can only decrease the cost, by conditional expectation. Differentiating
+the ratio gives the conditional variance of $X_1$ given $Y=y$, so $g$
+is nondecreasing. The Gaussian factor justifies differentiation on
+compact sets. Choose $b>0$ with $Q([-b,b])>0$. The denominator is at
+least $Q([-b,b])\ph(|y|+b)$. For $|s|>2|y|+b$ the likelihood is at
+most $\ph(|y|+b)$. Splitting the numerator at this threshold gives
+\[
+ |g(y)|\le 2|y|+b+\frac{\E|X_1|}{Q([-b,b])}.
+\]
+For any admissible decoder, changing variables to $y=s+z$ in
+\eqref{eq:risk} makes the integrand $\ph(y-s)(s-g(y))^2$ continuous
+in $s$ for each $y$. On compact sets of $s$ it is bounded by a
+constant times $(1+y^2)e^{-y^2/4}$. Hence $R_g$ is continuous by
+dominated convergence, even when $g$ has jumps.
+
+For this fixed $g$, choose at each $x$ a minimizer $f(x)$ of
+$\ell_{k,g}(x,\cdot)$. It exists by continuity and coercivity. If
+$x<x'$ and $f(x)>f(x')$, exchanging the two levels would decrease
+the sum of the two costs by $2k^2(x'-x)(f(x)-f(x'))$, contradicting
+minimality. Thus $f$ is nondecreasing and hence Borel. This replacement
+cannot increase the objective.
+
+Now $f_z$ is nondecreasing and $g_z$ is admissible. Use
+$s_i=f_z(x_i)$ and the decoder $g_z$ in~\eqref{eq:row}. The two
+comparisons give~\eqref{eq:shiftbound} with $V_j$ on the left.
+Integration gives the bound for the improved pair and therefore
+for the original pair. Infinite cost satisfies the bound automatically.
+\end{IEEEproof}
+
+The same replacements of the two policies work for a finite
+source. Thus when $C_{ji}=k_j^2p_j(x_i)$ and $E_{ji}=p_j(x_i)$,
+an inequality of the form~\eqref{eq:row} proves $V_j\le V_{k_j}(p_j)$.
+
+\subsection{Two Source Laws from a Cubic Approximation}\label{sub:source}
+
+Take a symmetric row $x_i=(i-a)d$, $0\le i\le 2a$, where $a$ is
+a nonnegative integer. Write $r=d/2$ and assume $r^2\le2\sigma^2$.
+It is convenient to work with masses $w_i$ before normalization.
+For fixed levels and decoder put
+\begin{equation}\label{eq:test}
+ C(w)=\sum_i w_i(s_i-x_i)^2,\qquad R(w)=\sum_i w_iR_g(s_i).
+\end{equation}
+We will use two inequalities, valid for ordered levels and
+admissible decoders,
+\begin{equation}\label{eq:combinedprior}
+ H_j\le k^2 C(w_j)+R(w_j),\qquad j=0,1 .
+\end{equation}
+Reversing the masses preserves the bound. Indeed, reverse and
+negate the levels and use $y\mapsto-g(-y)$ as decoder.
+
+To choose the masses, factor the translated density as
+\[
+ \rho_\sigma(x_i+z)=\frac{1}{\sigma\sqrt{2\pi}}\,
+ e^{-x_i^2/(2\sigma^2)} e^{-x_i z/\sigma^2} e^{-z^2/(2\sigma^2)}.
+\]
+Only the middle exponential couples $x_i$ and $z$. Its cubic
+Taylor polynomial is a lower bound since the fourth derivative of
+the exponential is positive. Write
+\[
+ v_i=\frac{x_i d}{2\sigma^2},\qquad
+ P_3(v)=1+v+v^2/2+v^3/6,\qquad
+ P_*(v)=1+v/3-v^2/6-v^3/6 .
+\]
+With $u=(z+r)/d$ and $B_j(u)=\binom3j u^j(1-u)^{3-j}$ this gives
+\begin{align*}
+ e^{-x_i z/\sigma^2}&\ge P_3((1-2u)v_i)\\
+ &= B_0(u)P_3(v_i)+B_1(u)P_*(v_i)
+     +B_2(u)P_*(-v_i)+B_3(u)P_3(-v_i).
+\end{align*}
+The four coefficients in this Bernstein expansion occur in two
+reflected pairs. This is why two lists suffice.
+
+Choose $0\le E_i\le e^{-x_i^2/(2\sigma^2)}$. Require $P_3(v_i)$ and
+$P_*(v_i)$ to be nonnegative and take
+\begin{equation}\label{eq:prior}
+ 0\le w_{0i}\le E_i P_3(v_i),\qquad
+ 0\le w_{1i}\le E_i P_*(v_i).
+\end{equation}
+Use the four lists $w_0,w_1,w_1^{\rm rev},w_0^{\rm rev}$ in this order,
+with multipliers
+\[
+ \theta_j(z)=\frac{1-z^2/(2\sigma^2)}{\sigma M} B_j(u),
+ \qquad 0\le j\le 3,\qquad M\ge\sqrt{2\pi}.
+\]
+They are nonnegative on $I$. Since $1-z^2/(2\sigma^2)\le
+e^{-z^2/(2\sigma^2)}$, the combined mass at $x_i$ is at most
+$\rho_\sigma(x_i+z)$. Both comparisons in~\eqref{eq:budgets}
+therefore hold for~\eqref{eq:combinedprior} and its reflections.
+
+Now $B_0+B_3=1/4+3z^2/d^2$ and $B_1+B_2=1-(B_0+B_3)$.
+Integrating the multipliers in Lemma~\ref{thm:rows} gives
+\begin{equation}\label{eq:combine}
+ \J(k,\sigma)\ge \mathcal L_\sigma(H_0,H_1)
+ =\frac{d}{2\sigma M}
+ \left[\left(1-\frac{7r^2}{30\sigma^2}\right)H_0+
+       \left(1-\frac{r^2}{10\sigma^2}\right)H_1\right].
+\end{equation}
+
+\subsection{Combining Different Control Weights}\label{sub:mix}
+
+To obtain $H_0,H_1$ we use several grids of transmitted levels.
+Each grid $l$ will give two bounds of the form
+\begin{equation}\label{eq:tests}
+ V_{lj}\le\gamma_l C(\pi_{lj})+\eta_l R(\pi_{lj}),\qquad j=0,1,
+\end{equation}
+where $\pi_{lj}$ is a list of positive masses. For $\gamma_l,\eta_l>0$
+this is a finite-source bound at control weight
+$\sqrt{\gamma_l/\eta_l}$. Indeed, dividing by $\eta_l$ times
+the total mass puts the right side in the form of a policy cost
+for the normalized law.
+
+For each $j$ choose $u_{jl}\ge0$ so that at every $x_i$,
+\begin{equation}\label{eq:finitebudgets}
+ \sum_l u_{jl}\gamma_l\pi_{lji}\le k^2 w_{ji},\qquad
+ \sum_l u_{jl}\eta_l\pi_{lji}\le w_{ji}.
+\end{equation}
+Multiplying~\eqref{eq:tests} by $u_{jl}$ and adding over $l$
+proves~\eqref{eq:combinedprior} with $H_j=\sum_l u_{jl}V_{lj}$.
+For fixed masses and grid bounds, maximizing~\eqref{eq:combine}
+under~\eqref{eq:finitebudgets} is a linear program. A change in $k$
+affects only the first constraint. In the application every grid
+uses the same masses $\pi_{lj}=w_j$. We may then use the same
+multipliers $u_l$ for both lists as soon as
+\[
+ \sum_l u_l\gamma_l\le k^2,\qquad \sum_l u_l\eta_l\le 1.
+\]
+These two scalar inequalities allow us to vary $k$ without repeating
+the optimization over transmitted levels.

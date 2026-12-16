@@ -1,0 +1,238 @@
+\section{Proving a Row Inequality by Finite Computation}\label{sec:finite}
+
+We give sufficient conditions for~\eqref{eq:tests}. A lower bound
+on a lattice of transmitted levels first gives a bound for real
+signals. We then show how to prove the lattice bound by checking
+finitely many inequalities.
+
+\subsection{Rounding the Transmitted Levels}\label{sub:round}
+
+Fix one grid and one prior. Suppress their indices, write $w_i$ for
+$\pi_{lji}$ and put $W_0=\sum_i w_i$. Write $C=C(w)$ and $R=R(w)$
+as in~\eqref{eq:test}.
+Rounding one signal at a time could destroy its order relative to
+the others. Rounding the entire list up or down preserves order.
+A translation of the decoder on each list then makes the extra
+quadratic cost independent of which coordinates moved.
+
+\begin{lemma}\label{lem:round}
+Let $0<h\le1$, $t=h^2/12$, $b\ge1$, $b^2(1-t)\ge1$ and
+$0\le c\le1$. Suppose that for all ordered
+$u_i\in r_0+h\Z$ and admissible $G$ one has
+\begin{equation}\label{eq:lattice}
+ B\le\sum_i w_i\big[c(u_i-bx_i)^2+R_G(u_i)\big].
+\end{equation}
+Then for all ordered real $s_i$ and admissible $g$,
+\begin{equation}\label{eq:real}
+ V\coloneqq\frac{B-W_0 A}{b^3}\le (c/b) C+\eta R.
+\end{equation}
+One may take $A=(1+c)^2t$, $\eta=1$. The following choice
+also works. Put
+\begin{align*}
+ m&=b/(1+(1-t)t/2),& \kappa&=b^2-1,\\
+ \alpha&=(1-c)(1-4t)t\,b/m,& L&=28.
+\end{align*}
+Then
+\begin{align}
+ A&=(1+c)^2t+b^2m\left[-\alpha^2+\alpha\kappa
+        \left(3\alpha+\frac{15(1-\alpha)}{2L}\right)\right], \label{eq:allowance}\\
+ \eta&=\frac{m}{b}\left[(1-\alpha)^2+
+         \frac{\alpha\kappa(1-\alpha)L}{2}\right]. \label{eq:eta}
+\end{align}
+\end{lemma}
+
+Appendix~\ref{app:round} proves the lemma by successively halving
+the mesh. The second estimate retains a cross term in
+the two translated decoder costs. It improves both $A$ and $\eta$
+on the two grids of Section~\ref{sec:application}. The two coefficients in~\eqref{eq:tests}
+are $\gamma=c/b$ and $\eta$. We can choose $c$ before knowing the
+price at which we will use the inequality.
+
+\subsection{Sampling the Observation}\label{sub:observation}
+
+To prove~\eqref{eq:lattice} we must bound the decoder risk. A direct replacement of the
+observation integral by a sum need not be a lower bound. We correct
+the reciprocal of the Gaussian density before evaluating the sum.
+For step $e>0$ and $q=1/\ph$ put
+\begin{align}
+ \delta_e^4 q(x)&=q(x-2e)-4q(x-e)+6q(x)\nonumber\\
+ &\hspace{12mm}-4q(x+e)+q(x+2e), \nonumber\\
+ \psi_e(x)&=\big[q(x)+\delta_e^4 q(x)/48\big]^{-1}.
+ \label{eq:psi}
+\end{align}
+
+\begin{lemma}\label{lem:observation}
+Let $y_\nu=y_0+\nu e$ and let $\mathcal N\subset\Z$ be finite.
+For any finite list of signals, positive weights and admissible $G$,
+\begin{equation}\label{eq:sample}
+ \sum_i w_i R_G(u_i)
+ \ge e\sum_{\nu\in\mathcal N}\min_{v\in\R}
+        \sum_i w_i\psi_e(y_\nu-u_i)(u_i-v)^2 .
+\end{equation}
+\end{lemma}
+
+The proof in Appendix~\ref{app:sample} interpolates quantities whose
+sum over the signals vanishes at each observation. The decoder then
+drops out of a quadratic lower bound. No derivative of the decoder is
+needed. The correction to $q$ is of order $e^4$ on each compact interval.
+For ordered signals Lemma~\ref{lem:intervals} applies at each $\nu$,
+with weights $w_i\psi_e(y_\nu-u_i)$. Thus~\eqref{eq:sample} also holds
+with any subset of the interval increments retained at each center.
+
+\subsection{The Alphabet and the Cost of a Path}
+
+Let $bd=Kh$ and $e=h/m_o$ with $K,m_o$ positive integers.
+Write $w_i=p_i/P$ with positive integers $p_i,P$. Fix a displacement
+limit $R_0$, a maximum interval length $p$, and a window radius $W$
+in observation steps, all positive integers. The unit for integer
+charges is $S=125h^3$.
+Choose the lattice origin $r_0=bx_0$ in~\eqref{eq:lattice}.
+Write the levels as $u_i=bx_0+q_i h$ where
+$q_i\in\Z$ are nondecreasing. Their displacements from $bx_i$ are
+$h(q_i-iK)$. Record $a_i=q_i-iK$ when $|q_i-iK|\le R_0$ and use a
+single overflow symbol $\star$ otherwise. Adjacent finite symbols
+must satisfy $a_{i-1}\le K+a_i$. Permit every move touching $\star$.
+Use $\delta(a)=|a|$ on finite symbols and $\delta(\star)=R_0+1$.
+The integer control charge is
+\begin{equation}\label{eq:intcontrol}
+ C_i(a_i)=\floor{\frac{p_i c h^2 \delta(a_i)^2}{S}}.
+\end{equation}
+Multiplication by $S/P$ brings the charge back to the cost units
+of~\eqref{eq:lattice}. Even at overflow this gives a lower bound,
+since the displacement in lattice units is an integer.
+
+For the estimation cost take every interval of length $2$ through
+$p$ ending at the current stage. Discard an interval if it contains
+$\star$. Otherwise let $z_0=0\le\cdots\le z_\ell$ be its $\ell+1$ levels
+relative to the first level, in units of $h$. In particular $z_j=jK+a_{i+j}-a_i$
+for an interval starting at $i$. Use the centers
+\begin{equation}\label{eq:centers}
+ y=u_i+(\nu-W)e,\qquad m_o z_\ell\le \nu\le2W,\quad \nu\in\Z .
+\end{equation}
+The range can be empty. Every center belongs to the same grid
+$bx_0+e\Z$, and every level in the interval lies within $We$ of
+the center. Only the relative offsets enter the likelihoods.
+
+At such a center enclose each mass $p_{i+j}\psi_e((\nu-W-m_o z_j)e)$
+between integers $m_j^-$ and $m_j^+$. Multiply the same exact prior
+numerator by the lower and upper numerators of the corrected density,
+divide each product by $P$, and round down and up respectively.
+Require positive lower masses at every retained center. Use $A=m_0^-$, $C=m_\ell^-$
+and $B=\sum_{0<j<\ell}m_j^+$ in~\eqref{eq:charge}. For $\ell=1$ use
+$u=0$, $v=z_\ell$. For $\ell=2$ use $u=z_1$, $v=z_\ell-z_1$. For $\ell>2$ use
+\[
+ u=\frac{\sum_{0<j<\ell}m_j^-z_j}{B},\qquad
+ v=\frac{\sum_{0<j<\ell}m_j^-(z_\ell-z_j)}{B}.
+\]
+Both distances are lower bounds in lattice units. Let $Q_\nu$ be the
+floor of~\eqref{eq:charge} at these arguments. The charge for the
+interval is
+\begin{equation}\label{eq:integercharge}
+ I_{i,i+\ell}=\floor{\frac{1}{125m_o}\sum_{\nu=m_o z_\ell}^{2W}Q_\nu}.
+\end{equation}
+
+Write $N$ for the sum of all control and interval charges on a path.
+The scaling in~\eqref{eq:integercharge} follows from $S/(125m_o)=h^2e$.
+Indeed, $h^2Q_\nu/P$ is bounded above by the true increment at $y$.
+Group all intervals by center, counting each interval once at each
+selected center. The union of these centers is finite.
+Lemma~\ref{lem:observation} and~\eqref{eq:intcontrol} imply
+\begin{equation}\label{eq:projection}
+ \frac{S}{P}N\le\sum_i w_i\big[c(u_i-bx_i)^2+R_G(u_i)\big].
+\end{equation}
+The projected path exists for every ordered lattice list. Some legal
+paths with overflow need not lift to such lists. Including them can
+only decrease a minimum.
+
+\subsection{Short Histories}
+
+At stage $i$, a record specifies a suffix $h'$ of the preceding
+symbols, a set $A(h')$ of symbols and integers
+$0\le L_i(h')\le M_i(h')$. For any past ending in $h'$ and any
+legal next symbol $a$, the record asserts that the remaining cost,
+including stage $i$, is at least
+\[
+ D_i(h',a)=
+ \begin{cases}
+ L_i(h'),&a\in A(h'),\\
+ M_i(h'),&a\notin A(h').
+ \end{cases}
+\]
+In particular $L_i(h')$ is a bound for every continuation. With no
+symbols left the bound is zero. The test for $a$ is
+\begin{equation}\label{eq:bellman}
+ D_i(h',a)\le C_i(a)+\sum_{j\in E}I_{j,i}+L_{i+1}(h''),
+\end{equation}
+where $E$ selects any intervals ending at $i$ visible in $h'a$ and
+$h''$ is any recorded suffix of $h'a$. The empty history allows all
+first moves. A zero lower bound may always replace the last term.
+
+We proceed backward in the stage index. Within each stage, we
+check the records in their given order. For the first record we
+test every legal symbol.
+
+For subsequent records we may cite an earlier record for a
+suffix $r$ of $h'$ if $M_i(r)\ge M_i(h')$. We then check only
+$a\in A(r)$, using the bound requested by the current record in
+\eqref{eq:bellman}. For $a\notin A(r)$, the earlier assertion applies
+to the very same continuation. Indeed the full past ends in $r$,
+the last-symbol constraint is preserved or dropped, and the
+successor cited at $r$ is still a suffix after appending $a$.
+Its bound from the next stage is therefore valid. The interval
+charges used at $r$ are present in the full stage cost.
+This proves the assertion for every record, including those
+reached from a past with overflow.
+
+A second induction checks cumulative charges at a fixed stage.
+Start with an empty sum. To include a longer interval, match the
+relative levels of its suffix to a previously checked list,
+allowing a common translation. Add at most the charge for the
+new interval to the certified sum for that suffix. The new
+interval starts strictly earlier than any in the suffix.
+Hence each increment is counted at most once, and increments
+at different stages have different right endpoints. One may
+also sum over a smaller observation window in~\eqref{eq:integercharge}.
+All discarded terms are nonnegative.
+
+Consequently a verified root bound $L_0(\varnothing)\ge T$ gives
+$B=ST/P$ in~\eqref{eq:lattice} by~\eqref{eq:projection}.
+The records certify every continuation, including those never
+visited by a search for a minimizing path.
+
+\subsection{Finite Grid Tests}\label{sub:meshchecks}
+
+We summarize the finite conditions that yield~\eqref{eq:tests}.
+Both lists of masses on a grid use the same mesh. All grids
+use the symmetric source row of Section~\ref{sub:source}.
+
+\begin{enumerate}
+\item Supply a rational $h>0$ and positive integers $K,m_o,P,R_0,p,W$.
+Check the conditions on $h,b,c$ of Lemma~\ref{lem:round},
+$bd=Kh$, $r^2\le50$ and $(1+(We)^2)e^2\le8$ for $e=h/m_o$.
+Supply the rational coefficient $ch^2/S$ in~\eqref{eq:intcontrol}
+as a ratio of nonnegative integers with positive denominator.
+The last two mesh restrictions are sufficient conditions in the
+formal proof.
+\item Supply positive prior numerators $p_i$ for each list. Check the
+corrected density enclosures of Section~\ref{sub:arithmetic} at
+every distance $0,e,\ldots,We$. Require a positive lower mass for
+every combination of prior entry and distance.
+\item For each list supply an integer $T_j\ge0$. Check that every
+legal path has $N\ge T_j$. Equivalently, start with $T_j$ and
+subtract the charges when each symbol is appended, replacing any
+negative remainder by zero. Every path must end with zero remainder.
+There are $n$ stages and at most $2R_0+2$ choices per stage.
+The records of the preceding subsection prove this finite test
+without enumerating the paths.
+\end{enumerate}
+
+Restore the grid index $l$ and put $\pi_{lji}=p_i/P$ for its
+$j$th list. Use $\gamma_l=c/b$ and $\eta_l$ from~\eqref{eq:eta}.
+The two values on this grid are
+\begin{equation}\label{eq:meshfloor}
+ V_{lj}=\frac{ST_j/P-A\sum_i\pi_{lji}}{b^3},
+\end{equation}
+with $A$ from~\eqref{eq:allowance}. By~\eqref{eq:projection}
+and Lemma~\ref{lem:round}, these values satisfy~\eqref{eq:tests}.
+Consequently the combination in Section~\ref{sub:mix} gives
+the lower bound~\eqref{eq:combine}.

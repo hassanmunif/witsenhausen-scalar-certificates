@@ -1,0 +1,124 @@
+\section{Proof of Proposition~\ref{thm:truncation}}\label{app:truncation}
+
+Replace $x_i$ by $5x_i/\sigma$ and $d$ by $5d/\sigma$.
+The prior weights and the signals are unchanged, so both risks
+are unchanged. Throughout this appendix $d$ denotes this new spacing,
+$w_i=e^{-x_i^2/50}$ and $T=pd$.
+
+\subsection{The Observation Window}
+
+First retain all intervals whose endpoints lie within distance $D$
+of $y$. The retained indices are consecutive. By~\eqref{eq:telescope}
+their increments sum to their least squared error. Use their weighted
+mean as an estimate for the whole list, taking $y$ if the set is
+empty. This estimate lies in $[y-D,y+D]$. For every omitted index
+its squared error is at most $4(y-s_i)^2$. Hence
+\begin{align}
+ R(s)-R_{n,D}(s)
+ &\le4\sum_i w_i\int_{|z|>D}z^2\ph(z)\dd z \notag\\
+ &\le32 e^{-3D^2/8}\sum_i w_i .
+ \label{eq:window}
+\end{align}
+For the second inequality use
+$\ph(z)\le e^{-3D^2/8}\ph(z/2)$ on the integration region.
+
+\subsection{An Integrated Bound for One Interval}
+
+Take $i+1<j$. Write $u=s_i$, $v=s_j$, $L=v-u$,
+$a=w_i$, $c=w_j$ and $W=\sum_{i<k<j}w_k$.
+At observation $y$, let $A=a\ph(y-u)$, $C=c\ph(y-v)$, and let
+$B$ and $\mu$ be the mass and mean of the interior indices, with
+likelihoods included. Set $g=\mu-u$ and $t=v-\mu$. Define
+\[
+ P_u=\frac{W\ph(y-u)}{W\ph(y-u)+B+C},\qquad
+ P_v=\frac{W\ph(y-v)}{W\ph(y-v)+B+A}.
+\]
+These are posterior probabilities in modified lists.
+The first replaces the prior weight of the left endpoint by $W$.
+The second makes the same replacement at the right endpoint.
+
+Since $B'=B(\mu-y)$, differentiation gives, with $H=W\ph(y-u)$,
+\[
+ -P_u'=\frac{H[(B+C)g+Ct]}{(H+B+C)^2}\ge0 .
+\]
+The reflected calculation gives $P_v'\ge0$. If $y\ge(u+v)/2$,
+every interior likelihood is at least $\ph(y-u)$, so $H\le B$.
+In~\eqref{eq:charge} the two gaps are now $g$ and $t$.
+The expression in parentheses is at most
+$2L(g+Ct/(B+C))$. Using $A+B+C\ge B+C$, $\ph(y-v)\le1$ and
+$H+B+C\le2(B+C)$ gives
+\[
+ \Delta_{ij}(y)
+ \le\frac{2Lac}{W}\frac{H[(B+C)g+Ct]}{(B+C)^2}
+ \le\frac{8Lac}{W}(-P_u').
+\]
+On the other half-line the same bound holds with $P_v'$ in place
+of $-P_u'$. Thus the increment is bounded everywhere by
+$8Lac(P_v-P_u)'/W$. The function $P_v-P_u$ increases and lies
+in $[-1,1]$. Integration over expanding intervals proves
+\begin{equation}\label{eq:oneinterval}
+ \int_{\R}\Delta_{ij}(y)\dd y
+ \le 16(s_j-s_i)\frac{w_i w_j}{\sum_{i<k<j}w_k}.
+\end{equation}
+
+\subsection{The Gaussian Prior}
+
+Write $m=(x_i+x_j)/2$ and $\ell=x_j-x_i\ge T$. The mass strictly
+inside this interval satisfies
+\[
+ W\ge\frac{1}{2d}\exp(-m^2/50).
+\]
+Start at the mesh point nearest $m$, breaking ties toward zero.
+From there take $\floor{1/d}$ further points in the direction
+from $m$ toward zero, choosing either direction when $m=0$.
+All these points lie
+strictly between $x_i$ and $x_j$ since their distances from $m$ are
+at most $1+d/2\le2<3\le\ell/2$. Each has squared location at most
+$m^2+4$, and $e^{-4/50}\ge1/2$.
+
+Put $G(x)=e^{-x^2/100}$. Completing squares now gives
+\begin{align*}
+ \frac{w_iw_j}{W}
+ &\le 2d \exp(-m^2/50-\ell^2/100)\\
+ &\le 2d e^{-T^2/100}G(x_i+T/2)G(x_j-T/2).
+\end{align*}
+The second inequality uses $(\ell-T)(\ell+3T)\ge0$.
+Uniformly in the shift $z$, $d\sum_iG(x_i+z)\le64$ and
+$d\sum_iw_i\le32$. For example, on either side of the mode
+bound the sum by the integral divided by $d$ plus one.
+
+Take $D=T$ first. Each interval lost in passing from $R_{n,T}$ to
+$R_{p,T}$ has $\ell\ge T$ and $s_j-s_i\le2T$ whenever it contributes.
+Write $M=2T$, reduced to $\min(2T,H)$ when a range bound is
+available. By~\eqref{eq:oneinterval} and nonnegativity,
+\[
+ d[R_{n,T}(s)-R_{p,T}(s)]
+ \le32M d^2 e^{-T^2/100}
+       \sum_i G(x_i+T/2)\sum_j G(x_j-T/2)
+ \le131072M e^{-T^2/100}.
+\]
+Add~\eqref{eq:window} and use $R_{p,D}\ge R_{p,T}$ for $D\ge T$.
+This proves~\eqref{eq:uniformloss}.
+
+\subsection{A Single Jump}
+
+Take $d=1$, $p=2q$ with $q\ge5$ an integer, $n=p+1$, and $x_i=i-q$.
+Set $s_0=\cdots=s_{p-1}=0$
+and $s_p=L=T/10$. The interval $[0,p]$ is always omitted.
+Its endpoint priors both equal $\epsilon=e^{-L^2/2}$.
+For $y=L+z/L$, $0\le z\le1$, we have
+$\ph(y)=\epsilon e^{-z}\ph(z/L)$. The interior mean is zero, so
+\eqref{eq:charge} gives
+\[
+ \Delta_{0p}(y)=
+ \frac{\epsilon^2 e^{-z}\ph(z/L)L^2}
+ {(1+(W+\epsilon)e^{-z})(1+We^{-z})}.
+\]
+Here $W\le32$ and $L\ge1$. Integrate over this interval of
+length $1/L$, and use $34\cdot33=1122$ and
+$\epsilon^2=e^{-T^2/100}$ to obtain
+\[
+ R(s)-R_{p,D}(s)\ge \frac{\ph(1)}{11220e}\,T e^{-T^2/100}.
+\]
+This loss concerns a prescribed list. The argument does not assert
+that the same order persists after optimizing over all signals.

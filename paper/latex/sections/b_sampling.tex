@@ -1,0 +1,94 @@
+\section{A Fourth-Order Sampling Inequality}\label{app:sample}
+
+We prove Lemma~\ref{lem:observation} by interpolating a finite
+sequence of real coefficients. For a sequence $v_\nu$ supported on
+$\mathcal N\subset\Z$, define
+\[
+ P_{\nu,t}=\tfrac12 t(t-1)v_{\nu-1}+(1-t^2)v_\nu+\tfrac12 t(t+1)v_{\nu+1}.
+\]
+It is supported on $\mathcal N+\{-1,0,1\}$, and
+$\sum_\nu P_{\nu,t}=\sum_\nu v_\nu$. All sums below include this padding
+where needed.
+
+\subsection{Exponential Weights}
+
+For $u\in\R$ and $0\le t\le1/2$ we claim
+\begin{equation}\label{eq:expweight}
+ \frac12\sum_{\epsilon=\pm1}\sum_\nu e^{2(\nu+\epsilon t)u}P_{\nu,\epsilon t}^2
+ \le (1+4t^2\sinh^4 u)\sum_\nu e^{2\nu u}v_\nu^2 .
+\end{equation}
+Set $f_\nu=e^{\nu u}v_\nu$, $d_\nu=f_{\nu+1}-2f_\nu+f_{\nu-1}$, and let
+\[
+ A=\sum_\nu f_\nu^2,\qquad B=\sum_\nu(f_{\nu+1}-f_\nu)^2,\qquad
+ D=\sum_\nu d_\nu^2 .
+\]
+Then $B=-\sum_\nu f_\nu d_\nu$ and
+$\sum_\nu(f_{\nu+1}-f_{\nu-1})^2=4B-D$. Put
+$b=1-t^2$, $R=\sinh u$, $S=\cosh u-1$,
+$T=\cosh(2tu)$, $U=\sinh(2tu)$. Squaring
+\[
+ e^{(\nu+t)u}P_{\nu,t}
+ =e^{tu}\left[\tfrac12 t(t-1)e^u f_{\nu-1}+b f_\nu+
+              \tfrac12 t(t+1)e^{-u} f_{\nu+1}\right]
+\]
+and averaging the sums for $t,-t$ gives the left side of
+\eqref{eq:expweight} as $LA+tbXB-t^2bTD/4$, where
+\[
+ L=T[(1+t^2S)^2+t^2R^2]-2tRU(1+t^2S),\qquad X=RU-tST.
+\]
+Use $\sum_\nu (Xf_\nu+tTd_\nu/2)^2\ge0$ to bound this by
+$(L+bX^2/T)A$. Since $S^2+2S=R^2$,
+\[
+ L+bX^2/T=T(1+2t^2 R^2)-2tRU\cosh u+bR^2U^2/T.
+\]
+Convexity of $\sinh$ on $[0,\infty)$ gives $|U|\le 2t|R|$ and
+$1\le T=1+2\sinh^2(tu)\le1+2t^2R^2$.
+Also $RU\cosh u\ge2tR^2$ since $x\cosh x\ge\sinh x\ge x$ for
+$x\ge0$. The coefficient is therefore at most
+\[
+ (1+2t^2R^2)^2-4t^2R^2+4t^2(1-t^2)R^4=1+4t^2R^4.
+\]
+This proves~\eqref{eq:expweight}.
+
+\subsection{Gaussian Weights}
+
+For the reciprocal density $q=1/\ph$ the Gaussian moment generating
+function gives $q(x)=\sqrt{2\pi}\,\E[\exp(xZ)]$, so
+\[
+ \delta_e^4 q(x)=16\sqrt{2\pi}\,\E[\exp(xZ)\sinh^4(eZ/2)]\ge0.
+\]
+Use $u=eZ/2$ in~\eqref{eq:expweight}, multiply by
+$\sqrt{2\pi}\exp((y_0-s)Z)$ and take expectations.
+With $x_\nu=y_\nu-s$ this gives
+\begin{align}
+ \frac12\sum_{\epsilon=\pm1}\sum_\nu q(x_\nu+\epsilon te)P_{\nu,\epsilon t}^2
+ \le\sum_\nu\left[q(x_\nu)+\frac{t^2}{4}\delta_e^4 q(x_\nu)\right]v_\nu^2.
+ \label{eq:qweight}
+\end{align}
+All the products inside the expectations expand into finite sums of
+integrable exponentials.
+
+\subsection{Eliminating the Decoder}
+
+At each $\nu\in\mathcal N$ let $m_\nu$ minimize the corresponding term
+in~\eqref{eq:sample}. Set
+$v_{i\nu}=w_i\psi_e(y_\nu-u_i)(u_i-m_\nu)$ there and zero elsewhere.
+If $V$ is the sum of the minima, then
+\[
+ \sum_i v_{i\nu}=0,\qquad
+ \sum_{i,\nu}v_{i\nu}u_i=\sum_{i,\nu}
+ \frac{v_{i\nu}^2}{w_i\psi_e(y_\nu-u_i)}=V.
+\]
+Interpolate in $\nu$ for each $i$, obtaining $P_{i\nu,t}$. Consequently
+$\sum_i P_{i\nu,t}=0$ and $\sum_\nu P_{i\nu,t}=\sum_\nu v_{i\nu}$.
+For $y=y_\nu+te$, completing a square gives
+\[
+ w_i\ph(y-u_i)(u_i-G(y))^2
+ \ge 2P_{i\nu,t}(u_i-G(y))-q(y-u_i)P_{i\nu,t}^2/w_i .
+\]
+Sum over $i$ and the padded set of indices $\nu$. The linear part
+is $2V$ for every $t$. Average the inequalities at $t$ and $-t$,
+integrate from $0$ to $1/2$, and multiply by $2e$. The average of
+$t^2$ is $1/12$, so~\eqref{eq:qweight} bounds the subtracted part by
+$eV$. The cells of width $e$ have disjoint interiors. Discarding the
+remaining nonnegative loss gives $e(2V-V)$ as asserted.

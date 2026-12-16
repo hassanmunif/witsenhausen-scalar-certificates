@@ -1,0 +1,87 @@
+% Paper 5. Compile with PDFLaTeX, BibTeX, PDFLaTeX, PDFLaTeX.
+\def\CLASSINPUTbaselinestretch{1.26}
+\documentclass[12pt,journal,onecolumn,draftclsnofoot]{IEEEtran}
+\usepackage{newtxtext}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{navy}{rgb}{0,0.12,0.48}
+\definecolor{pine}{rgb}{0,0.38,0.12}
+\usepackage[colorlinks,linkcolor=navy,citecolor=pine,urlcolor=navy]{hyperref}
+\hypersetup{
+  pdftitle={Finite Certificates for the Scalar Witsenhausen Problem},
+  pdfauthor={Hassan Munif, Gökhan Mergen, Vineeth S. Varma, and Samson Lasaulce},
+  pdfsubject={Finite certificates for Gaussian control and verified bounds at two source variances},
+  pdfkeywords={Witsenhausen counterexample, decentralized control, Gaussian estimation, Lean 4}
+}
+\input{leanarchive}
+\input{instance}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\J}{J^{*}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ph}{\varphi}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\allowdisplaybreaks[1]
+
+\title{Finite Certificates for the Scalar\\ Witsenhausen Problem}
+\IEEEaftertitletext{\vspace{-1.5\baselineskip}}
+\author{Hassan Munif, G\"okhan Mergen, Vineeth S.~Varma, and Samson Lasaulce%
+  \thanks{H. Munif, V. S.~Varma, and S. Lasaulce are with Universit\'e de Lorraine,
+  CNRS, CRAN, F-54000 Nancy, France. Correspondence to H. Munif
+  (\href{mailto:hassan.munif0@gmail.com}{hassan.munif0@gmail.com}).}\\[0.6ex]
+  {\normalsize\upshape Draft of December~16, 2026}}
+\markboth{Finite Certificates for the Scalar Witsenhausen Problem}
+         {Munif, Mergen, Varma, and Lasaulce: Finite Certificates for the Scalar Witsenhausen Problem}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+We bound the optimal cost in the scalar Gaussian Witsenhausen problem
+by comparing it with control problems in which the source takes
+finitely many values. The comparison treats displacement and estimation
+separately. This allows a lower bound obtained at one control weight
+to contribute at another. To bound the finite problems we decompose
+the estimation error into nonnegative terms indexed by intervals of
+source points. The resulting dynamic program needs to retain only
+part of the history of the transmitted levels.
+At $(k,\sigma)=(0.2,5)$ we bound the optimum between $\Lshort$ and
+$\Ushort$ and give a policy pair within $0.9\%$ of optimal.
+The same pair is within $1\%$ for $0.1987\le k\le0.2002$ at $\sigma=5$.
+Lean~4 verifies the finite certification theorem for all positive
+parameters and the numerical bounds.\footnotemark
+\end{abstract}
+\footnotetext{\leanarchive}
+\begin{IEEEkeywords}
+Witsenhausen's counterexample, decentralized control, Gaussian estimation,
+dynamic programming, formal verification.
+\end{IEEEkeywords}
+
+\input{sections/01_problem}
+\input{sections/02_rows}
+\input{sections/03_intervals}
+\input{sections/04_finite}
+\input{sections/05_policy}
+\input{sections/06_application}
+\input{sections/07_replay}
+
+\appendices
+\input{sections/a_round}
+\input{sections/b_sampling}
+\input{sections/c_tails}
+\input{sections/d_history}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

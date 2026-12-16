@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf binary
+*.zip binary
+lean/** -text
+lean/Frontier/Results/BenchmarkCheck*J*.lean linguist-generated=true
+paper/latex/main.bbl -text linguist-generated=true
