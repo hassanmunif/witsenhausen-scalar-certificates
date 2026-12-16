@@ -1,6 +1,6 @@
 # Finite Certificates for the Scalar Witsenhausen Problem
 
-**Hassan Munif, Gökhan Mergen, Vineeth S. Varma, and Samson Lasaulce**
+**Hassan Munif, Gökhan Mergen, Vineeth S. Varma, Samson Lasaulce, and Quanyan Zhu**
 
 Manuscript of 16 December 2026
 
@@ -51,7 +51,7 @@ If you use the results, Lean proofs or numerical certificates, please cite the [
 
 ```bibtex
 @unpublished{munif2026finite,
-  author = {Munif, Hassan and Mergen, G{\"o}khan and Varma, Vineeth S. and Lasaulce, Samson},
+  author = {Munif, Hassan and Mergen, G{\"o}khan and Varma, Vineeth S. and Lasaulce, Samson and Zhu, Quanyan},
   title  = {Finite Certificates for the Scalar {Witsenhausen} Problem},
   year   = {2026},
   month  = dec,

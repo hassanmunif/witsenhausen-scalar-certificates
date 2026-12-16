@@ -11,6 +11,8 @@ authors:
     given-names: "Vineeth S."
   - family-names: Lasaulce
     given-names: Samson
+  - family-names: Zhu
+    given-names: Quanyan
 repository-code: "https://github.com/hassanmunif/witsenhausen-scalar-certificates"
 preferred-citation:
   type: unpublished
@@ -24,6 +26,8 @@ preferred-citation:
       given-names: "Vineeth S."
     - family-names: Lasaulce
       given-names: Samson
+    - family-names: Zhu
+      given-names: Quanyan
   year: 2026
   month: 12
   notes: "Unpublished manuscript."
