@@ -4,7 +4,7 @@
 
 Manuscript of 16 December 2026
 
-[Read the paper](paper/manuscript.pdf) · [LaTeX source](paper/latex/main.tex) · [Reproduce the results](REPRODUCIBILITY.md) · [Lean 4 proofs](lean/)
+[Read the paper](paper/manuscript.pdf) · [LaTeX source](paper/latex/main.tex) · [Reproduce the results](REPRODUCIBILITY.md) · [Lean 4 proofs](lean/) · [Cite the paper](#citation)
 
 How close is an explicit pair of controller policies to the best possible cost? At the classical scalar benchmark, we prove that the policy in the paper is **within 0.9% of optimal** among all Borel policies.
 
@@ -44,6 +44,21 @@ For the full numerical verification, run `python verify.py --full` in the same d
 - [The finite certificate](lean/Frontier/Results/ScalarCertificate.lean) states the general Lean theorem.
 - [The numerical application](lean/Frontier/Results/ScalarExample.lean) combines the mathematical result with the path proofs.
 - [The policy table](lean/policy/table.txt) gives the encoder and decoder on the positive half-line. The [companion guide](lean/README.md) explains the checks.
+
+## Citation
+
+If you use the results, Lean proofs or numerical certificates, please cite the [manuscript](paper/manuscript.pdf). The [CITATION.cff](CITATION.cff) file provides the same metadata for citation tools.
+
+```bibtex
+@unpublished{munif2026finite,
+  author = {Munif, Hassan and Mergen, G{\"o}khan and Varma, Vineeth S. and Lasaulce, Samson},
+  title  = {Finite Certificates for the Scalar {Witsenhausen} Problem},
+  year   = {2026},
+  month  = dec,
+  note   = {Unpublished manuscript},
+  url    = {https://github.com/hassanmunif/witsenhausen-scalar-certificates/blob/main/paper/manuscript.pdf}
+}
+```
 
 ## Research and verification
 

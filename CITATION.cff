@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use the results, Lean proofs or numerical certificates, please cite the manuscript below."
+type: software
+title: "Finite Certificates for the Scalar Witsenhausen Problem"
+authors:
+  - family-names: Munif
+    given-names: Hassan
+  - family-names: Mergen
+    given-names: Gökhan
+  - family-names: Varma
+    given-names: "Vineeth S."
+  - family-names: Lasaulce
+    given-names: Samson
+repository-code: "https://github.com/hassanmunif/witsenhausen-scalar-certificates"
+preferred-citation:
+  type: unpublished
+  title: "Finite Certificates for the Scalar Witsenhausen Problem"
+  authors:
+    - family-names: Munif
+      given-names: Hassan
+    - family-names: Mergen
+      given-names: Gökhan
+    - family-names: Varma
+      given-names: "Vineeth S."
+    - family-names: Lasaulce
+      given-names: Samson
+  year: 2026
+  month: 12
+  notes: "Unpublished manuscript."
+  url: "https://github.com/hassanmunif/witsenhausen-scalar-certificates/blob/main/paper/manuscript.pdf"
