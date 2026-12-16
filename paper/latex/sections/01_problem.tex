@@ -120,19 +120,35 @@ fixed. Only the displacement cost changes.
 
 Witsenhausen~\cite[Th.~3]{Witsenhausen} gave the second controller
 the magnitude of the initial state, leaving two possible source values.
-Wu and Verd\'u~\cite{WuVerdu} developed this idea using mixtures of
-two-point distributions. Grover, Park, and Sahai~\cite{GroverParkSahai}
-proved constant-factor bounds for all parameters and finite dimensions.
+Wu and Verd\'u~\cite[Ths.~3 and~4]{WuVerdu} used concavity of the
+optimal cost in the source law to bound the cost for a symmetric
+source by averaging over two-point laws. Park, Grover, and
+Sahai~\cite{ParkGroverSahai} proved a uniform constant-factor guarantee
+for the scalar problem. Grover, Park, and Sahai~\cite{GroverParkSahai}
+extended the analysis to arbitrary finite dimensions.
 At the scalar benchmark, Mergen, Varma, and Munif~\cite[Lemma~1 and Th.~1]{Mergen}
 reveal the residue of the source modulo a spacing $d$. This leaves a
 chain of equally spaced states. Their computer-assisted bound of $0.151612$ uses
 weighted binary comparisons and a refinement on short groups of levels.
+Theorem~\ref{thm:transfer} uses the same translated grids and allows
+several source laws and control weights on each grid.
 
-Table~\ref{tab:history} distinguishes lower bounds from policy
-evaluations. Tseng and Tang~\cite[Sec.~IV and Table~I]{TsengTang}
-report a cost slightly below our upper endpoint on discretized,
-bounded supports. We evaluate a different pair on the entire real
-line, with explicit bounds on the Gaussian integration errors.
+Finite models also give upper bounds. Saldi, Y{\"u}ksel, and
+Linder~\cite{SaldiYukselLinder} showed that quantizing the observations
+can yield policies arbitrarily close to optimal. In the transport
+formulation of Wu and Verd\'u~\cite[eq.~(25)]{WuVerdu}, the variable
+is the law of $X_1$. Zhu~\cite[Prop.~4.1]{Zhu} showed that restricting
+this law to at most $n$ points gives upper bounds decreasing to
+$\J(k,\sigma)$ as $n$ grows. Theorem~\ref{thm:transfer} places the
+finite laws on $X_0$ and leaves $X_1$ unrestricted. Each finite
+comparison gives a lower bound without a limiting argument.
+
+Numerical searches for good policies include hierarchical search
+over step functions~\cite{LeeLauHo}, deterministic
+annealing~\cite{MehmetogluAkyolRose}, and local search~\cite{TsengTang}.
+Telsang, Djouadi, and Charalambous~\cite{Telsang} solve coupled
+equations for person-by-person optimality by numerical quadrature.
+Table~\ref{tab:history} compares selected results at the scalar benchmark.
 
 \begin{table}[!ht]
 \caption{Selected comparisons at $(k,\sigma)=(0.2,5)$.
@@ -150,11 +166,15 @@ Grover, Park, and Sahai~\cite{GroverParkSahai} & Scalar lower bounds
 Mergen, Varma, and Munif~\cite[Th.~1]{Mergen} & Computer-assisted lower bound & $0.151612$\\
 Equation~\eqref{eq:bracket} & Lower bound & $0.165435159$\\
 \hline
-Tseng and Tang~\cite{TsengTang} & Numerical policy cost & $0.166897$\\
+Tseng and Tang~\cite{TsengTang} & Reported finite-grid cost & $0.166897$\\
 Equation~\eqref{eq:bracket} & Policy upper bound & $0.166922975$\\
 \hline
 \end{tabular}
 \end{table}
+
+Tseng and Tang~\cite[Sec.~IV and Table~I]{TsengTang} report $0.166897$
+using grids on $[-25,25]$ and $[-30,30]$. Our upper bound covers
+a different pair on the entire real line, including the Gaussian tails.
 
 The main computational difficulty is to bound a finite problem with
 many source points. Even after ordering the transmitted levels, the

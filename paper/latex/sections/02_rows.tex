@@ -35,6 +35,12 @@ side is exactly the contribution of these cells to
 $J_{k,\sigma}(f,g)$. Taking the infimum proves~\eqref{eq:integrated}.
 \end{IEEEproof}
 
+When all $k_j=k$, the first inequality in~\eqref{eq:budgets} lets us
+write the Gaussian law as a mixture of translated finite laws and
+a nonnegative remainder. The bound then follows from concavity and
+translation invariance~\cite[Th.~3]{WuVerdu}. For different $k_j$,
+the second inequality controls the displacement cost separately.
+
 For a single law $p$ at weight $k$, the largest possible multiplier is
 \[
  \theta(z)=\min_{x:\,p(x)>0}\frac{\rho_\sigma(x+z)}{p(x)}.
@@ -72,9 +78,10 @@ has finite second moment. For its law $Q$, replacing the decoder by
 \[
  g(y)=\frac{\int s\ph(y-s)\dd Q(s)}{\int\ph(y-s)\dd Q(s)}
 \]
-can only decrease the cost, by conditional expectation. Differentiating
-the ratio gives the conditional variance of $X_1$ given $Y=y$, so $g$
-is nondecreasing. The Gaussian factor justifies differentiation on
+can only decrease the cost, by conditional expectation. For unit
+Gaussian noise, the Hatsell--Nolte identity~\cite{HatsellNolte} gives
+$g'(y)=\operatorname{Var}(X_1\mid Y=y)\ge0$. This follows by
+differentiating the ratio. The Gaussian factor justifies differentiation on
 compact sets. Choose $b>0$ with $Q([-b,b])>0$. The denominator is at
 least $Q([-b,b])\ph(|y|+b)$. For $|s|>2|y|+b$ the likelihood is at
 most $\ph(|y|+b)$. Splitting the numerator at this threshold gives
