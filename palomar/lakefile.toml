@@ -1,0 +1,15 @@
+name = "witsenhausen_palomar"
+version = "0.1.0"
+defaultTargets = ["Challenge", "Solution"]
+# Share the dependencies that a build in ../lean has already fetched.
+packagesDir = "../lean/.lake/packages"
+
+[[require]]
+name = "witsenhausen_benchmark"
+path = "../lean"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A lower bound for Witsenhausen's counterexample at k = 0.2, sigma = 5"
+  description: >-
+    Witsenhausen's counterexample (1968) is a two-stage Gaussian control problem whose optimal cost
+    is not known in closed form. At the classical benchmark k = 1/5, sigma = 5, this formalization
+    proves that every pair of Borel measurable controllers has expected cost at least
+    0.165435159591612. The proof compares the Gaussian problem with problems whose source takes
+    finitely many values, and reduces the bound to integer path inequalities that Lean's kernel
+    checks.
+  authors:
+    - "Hassan Munif"
+    - "Vineeth S. Varma"
+    - "Samson Lasaulce"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Hassan Munif"
+
+classification:
+  arxiv: ["math.OC", "cs.IT"]
+  msc2020: ["93E20", "93A14", "68V20"]
+
+sources:
+  - title: "Finite Certificates for the Scalar Witsenhausen Problem"
+    authors:
+      - "Hassan Munif"
+      - "Gökhan Mergen"
+      - "Vineeth S. Varma"
+      - "Samson Lasaulce"
+      - "Quanyan Zhu"
+    id: "https://github.com/hassanmunif/witsenhausen-scalar-certificates/blob/1b02f7f525d75a86cfee5b431821155335940cd3/paper/manuscript.pdf"
+    type: "unpublished manuscript"
+    location: "Theorem 2, lower bound"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+  - title: "A Counterexample in Stochastic Optimum Control"
+    authors:
+      - "H. S. Witsenhausen"
+    id: "https://doi.org/10.1137/0306011"
+    type: "article"
+    relationship: "background"
+    note: "Introduces the control problem."
+
+related_formalizations:
+  - id: "https://github.com/kzhang66/kzhang66.github.io/tree/master/assets/Lean"
+    relationship: "independent"
+    note: "Kaiqing Zhang's Lean 4 proofs for the same problem, including sharper bounds at the same parameters."
+  - id: "https://github.com/UnicornMayo/witsenhausen-counterexample"
+    relationship: "independent"
+    note: "Lean 4 proof of a lower bound for every measurable minimizing pair at the same parameters."
+
+status:
+  scope: >-
+    The compared theorem is the lower bound of Theorem 2 at k = 1/5, sigma = 5, over all Borel
+    measurable pairs. The explicit policy and its upper bound, the general finite certification
+    theorem and the bounds at other parameters are proved in ../lean and are not compared here.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: []
+      framework: "not recorded"
+      tool_setup: "AI research agents working with Lean 4 and Mathlib under human direction"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "not recorded"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    Under human direction, AI research agents developed the arguments, conducted the numerical
+    searches, formalized the proofs in Lean 4 and drafted the manuscript. The statement and the
+    bridge in this folder were also written with AI assistance.
+
+fidelity:
+  divergences: >-
+    None known. The manuscript states the bound for the real-valued optimal cost. Here costs are
+    extended nonnegative reals, so a pair with infinite cost is covered rather than excluded.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: "No external review is recorded."
+
+alignment:
+  namespace: "WitsenhausenSpec"
+  statements:
+    - source: "Theorem 2, lower bound"
+      lean: "WitsenhausenSpec.lower_bound"
+      module: "Solution"
+      status: "proved"
+      note: "Follows from Paper5.benchmark in ../lean/Frontier/Results/ScalarExample.lean."
+
+acknowledgements: "Lean 4 and Mathlib."
