@@ -63,7 +63,7 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: []
+      models: ["Astra 6.3", "Neon"]
       framework: "not recorded"
       tool_setup: "AI research agents working with Lean 4 and Mathlib under human direction"
       cost:
