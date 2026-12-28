@@ -1,0 +1,33 @@
+name: Palomar preflight
+
+# Runs Palomar's own verifier on palomar/. This is a prediction only: nothing is submitted.
+# Pull requests get the quick check. The full build and kernel replay (up to 5.5 hours) run
+# when the "palomar-full" label is added, or when the workflow is started by hand.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - "palomar/**"
+      - "lean/**"
+      - ".github/workflows/palomar-preflight.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    if: github.event.action != 'labeled' || github.event.label.name == 'palomar-full'
+    # To update the verifier, change this commit and pipeline_commit together.
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+    with:
+      pipeline_commit: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+      repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+      commit: ${{ github.event.pull_request.head.sha || github.sha }}
+      request_id: preflight001
+      mode: ${{ (github.event_name == 'workflow_dispatch' || github.event.action == 'labeled') && 'full' || 'preflight' }}
+      execution_profile: palomar-standard-v1
+      options: >-
+        {"project_path": "palomar",
+        "comparator_config_path": "palomar/comparator.json",
+        "authorization_relationship": "I am a responsible author or maintainer"}
