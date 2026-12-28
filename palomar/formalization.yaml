@@ -46,7 +46,7 @@ sources:
 related_formalizations:
   - id: "https://github.com/kzhang66/kzhang66.github.io/tree/master/assets/Lean"
     relationship: "independent"
-    note: "Kaiqing Zhang's Lean 4 proofs for the same problem, including sharper bounds at the same parameters."
+    note: "Independent Lean 4 proofs for the same problem."
   - id: "https://github.com/UnicornMayo/witsenhausen-counterexample"
     relationship: "independent"
     note: "Lean 4 proof of a lower bound for every measurable minimizing pair at the same parameters."
@@ -71,11 +71,20 @@ automation:
         spend_usd: "not tracked"
         hardware: "not recorded"
       prompting_notes: "n/a"
+    - method: "agent"
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: "Used under human direction for the palomar/ folder only: the statement, the bridge to ../lean and this metadata"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "not recorded"
+      prompting_notes: "n/a"
   spend_usd: "not tracked"
   notes: >-
     Under human direction, AI research agents developed the arguments, conducted the numerical
     searches, formalized the proofs in Lean 4 and drafted the manuscript. The statement and the
-    bridge in this folder were also written with AI assistance.
+    bridge in this folder were written with Claude Opus 5.6.
 
 fidelity:
   divergences: >-
