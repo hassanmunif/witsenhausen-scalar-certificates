@@ -3,7 +3,7 @@
 This folder states the lower bound of Theorem 2 for the [Palomar registry](https://palomar-registry.org) and links it to the proofs in [`../lean`](../lean), which are unchanged.
 
 - [Challenge.lean](Challenge.lean) is the statement to read. It uses only Mathlib: for `k = 1/5` and `σ = 5`, every pair of Borel measurable controllers costs at least 0.165435159591612.
-- [Solution.lean](Solution.lean) repeats the definitions and derives the bound from `Paper5.benchmark`.
+- [Solution.lean](Solution.lean) repeats the definitions and derives the bound from `Tail.of_integer` and the checked path certificates in `../lean`.
 - [comparator.json](comparator.json) and [formalization.yaml](formalization.yaml) are the configuration and metadata that Palomar reads.
 
 ## Preflight

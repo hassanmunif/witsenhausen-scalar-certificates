@@ -95,6 +95,6 @@ alignment:
       lean: "WitsenhausenSpec.lower_bound"
       module: "Solution"
       status: "proved"
-      note: "Follows from Paper5.benchmark in ../lean/Frontier/Results/ScalarExample.lean."
+      note: "Follows from Tail.of_integer in ../lean/Frontier/Results/BenchmarkTailAssembly.lean and the two path certificates."
 
 acknowledgements: "Lean 4 and Mathlib."

@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.MeasureTheory.Measure.Prod
-import Frontier.Results.ScalarExample
+import Frontier.Results.BenchmarkTailAssembly
+import Frontier.Results.BenchmarkCheckRadixComplete
+import Frontier.Results.BenchmarkCheckAuxRadixComplete
 
 @[expose] public section
 
@@ -10,7 +12,8 @@ import Frontier.Results.ScalarExample
 # Proof of the statement in `Challenge.lean`
 
 The definitions repeat those of `Challenge.lean`, which Comparator compares with these. They unfold
-to `Witsenhausen.witsenhausenECost`, so `Paper5.benchmark` applies directly to every pair `f, g`.
+to `Witsenhausen.witsenhausenECost`. The bound comes from `Tail.of_integer` and the two checked path
+certificates, as in `Paper5.benchmark`, but without that theorem's upper bound.
 -/
 
 namespace WitsenhausenSpec
@@ -27,8 +30,18 @@ noncomputable def cost (k σ : ℝ) (f g : ℝ → ℝ) : ℝ≥0∞ :=
 noncomputable def optimalCost (k σ : ℝ) : ℝ≥0∞ :=
   ⨅ (f : ℝ → ℝ) (_ : Measurable f) (g : ℝ → ℝ) (_ : Measurable g), cost k σ f g
 
+open Frontier.Benchmark Frontier.Benchmark.Generic in
+private theorem optimalCost_ge :
+    0.165435159591612 ≤ Witsenhausen.optimalCost (1 / 5) 5 :=
+  le_trans (by norm_num) (Tail.of_integer
+    (fun j hj _ r ↦ BenchmarkCheckRadix_lower j hj r)
+    (fun j hj _ r ↦ BenchmarkCheckAuxRadix_lower j hj r))
+
 /-- `J⋆(1/5, 5) ≥ 0.165435159591612`. -/
 theorem lower_bound : ENNReal.ofReal 0.165435159591612 ≤ optimalCost (1 / 5) 5 :=
-  le_iInf₂ fun f hf ↦ le_iInf₂ fun g hg ↦ Paper5.benchmark.2.2.2.1 f g hf hg
+  le_iInf₂ fun f hf ↦ le_iInf₂ fun g hg ↦
+    (ENNReal.ofReal_le_ofReal optimalCost_ge).trans <| by
+      rw [Witsenhausen.ofReal_optimalCost]
+      exact Witsenhausen.optimalECost_le _ _ hf hg
 
 end WitsenhausenSpec
