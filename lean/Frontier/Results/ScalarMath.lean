@@ -6,7 +6,8 @@ Authors: Hassan Munif
 module
 
 public import Frontier.Results.ScalarInterval
-public import Frontier.Results.BenchmarkCheckRadix
+public import Frontier.Results.BenchmarkCheckCharge
+public import Frontier.Results.BenchmarkCheckTree
 public import Frontier.Results.BenchmarkGaussianSharp
 public import Frontier.Results.BenchmarkGaussianExact
 public import Frontier.Results.BenchmarkTruncationJump
@@ -208,10 +209,20 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Paper5.interval_of_floors
 
-/-- info: 'Frontier.Benchmark.Generic.Check.Tally.lift_stage'
+/-- info: 'Frontier.Benchmark.Generic.Check.Charge.prices_sound'
 depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms Frontier.Benchmark.Generic.Check.Tally.lift_stage
+#print axioms Frontier.Benchmark.Generic.Check.Charge.prices_sound
+
+/-- info: 'Frontier.Benchmark.Generic.Check.Tree.rows_sound'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Frontier.Benchmark.Generic.Check.Tree.rows_sound
+
+/-- info: 'Frontier.Benchmark.Generic.Check.Tree.base_sound'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Frontier.Benchmark.Generic.Check.Tree.base_sound
 
 /-- info: 'Frontier.Benchmark.Tail.of_integer'
 depends on axioms: [propext, Classical.choice, Quot.sound] -/

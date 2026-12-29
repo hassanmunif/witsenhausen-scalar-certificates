@@ -1,0 +1,146 @@
+/-
+Copyright (c) 2026 control_lean. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Hassan Munif
+-/
+module
+
+public import Frontier.Results.BenchmarkCheckCharge
+public import Frontier.Results.BenchmarkCheckTree
+public import Frontier.Results.BenchmarkQuarticData
+public import Frontier.Results.BenchmarkAuxData
+
+/-!
+# Composing batches and stages
+
+The batches of a stage cover consecutive ranges of its two tables. The facts
+for adjacent ranges combine, and a full stage extends the bounds of the next stage.
+-/
+
+@[expose] public section
+
+-- Packed hexadecimal literals are single tokens.
+set_option linter.style.longLine false
+
+namespace Frontier.Benchmark.Generic.Check.Pattern
+
+open Frontier.Benchmark.Generic.Check.Offset Frontier.Benchmark.Generic.Check.Tree
+
+variable {r : Row} {i : ℕ}
+
+/-- The price records from `a` up to `b` hold. -/
+def Prices (r : Row) (i : ℕ) (tab : ℕ → ℕ) (a b : ℕ) : Prop :=
+  ∀ j, a ≤ j → j < b → Priced r i (pick tab j)
+
+/-- The history records from `a` up to `b` hold. -/
+def Rows (r : Row) (i : ℕ) (here : ℕ → ℕ) (a b : ℕ) : Prop :=
+  ∀ d, a ≤ d → d < b → Secured r i (here d)
+
+theorem Prices.append {tab : ℕ → ℕ} {a b c : ℕ} (h : Prices r i tab a b)
+    (h' : Prices r i tab b c) : Prices r i tab a c :=
+  fun j ha hc ↦ (Nat.lt_or_ge j b).elim (h j ha) fun hb ↦ h' j hb hc
+
+theorem Rows.append {here : ℕ → ℕ} {a b c : ℕ} (h : Rows r i here a b)
+    (h' : Rows r i here b c) : Rows r i here a c :=
+  fun j ha hc ↦ (Nat.lt_or_ge j b).elim (h j ha) fun hb ↦ h' j hb hc
+
+/-- The first price record has no offsets. -/
+theorem Prices.first {tab : ℕ → ℕ} (hp : 1 ≤ r.p) (h : Nat.beq (pick tab 0) 120 = true) :
+    Prices r i tab 0 1 := by
+  intro j _ hj
+  obtain rfl : j = 0 := by omega
+  rw [Nat.eq_of_beq_eq_true h]
+  exact Charge.priced_none hp
+
+/-- What a stage gives to the stage before it. -/
+structure Proved (r : Row) (i : ℕ) (here : ℕ → ℕ) (last v : ℕ) : Prop where
+  histories : ∀ j ≤ last, Secured r i (here j)
+  rooted : Rooted r i v
+  first : here 0 % 256 = 120 ∧ (here 0 >>> 16) % 2 ^ 120 = 0
+
+theorem Proved.none : Proved r i (fun _ ↦ 120) 0 0 :=
+  ⟨fun _ _ ↦ secured_none, rooted_none, by decide +kernel⟩
+
+section
+
+variable {here later cells : ℕ → ℕ} {last last' H O E bad full top v v' : ℕ}
+
+theorem Proved.known (next : Proved r (i + 1) later last' v') (L : Layout r H O bad full)
+    (hi : i < r.horizon) (P : Prices r i cells 0 (last + 1)) (hE : controls r i E = true)
+    (ht : Nat.ble top (r.control i r.over + v') = true) (hs : Nat.ble (top + 1) (2 ^ 39) = true) :
+    Known r i later cells last last' H O E bad full top where
+  layout := L
+  stage := hi
+  prices k hk := P k k.zero_le (Nat.lt_succ_of_le hk)
+  histories := next.histories
+  control := hE
+  over := ⟨v', next.rooted, Nat.le_of_ble_eq_true ht⟩
+  small := Nat.le_of_ble_eq_true hs
+
+/-- The bound for all histories, from the checks of the present stage. -/
+theorem Proved.root (next : Proved r (i + 1) later last' v')
+    (K : Known r i later cells last last' H O E bad full top) (hv : Nat.ble v top = true)
+    (h : Nat.beq (base (later 0) H O E r.gap v) 0 = true) : Rooted r i v :=
+  base_sound K next.first (Nat.le_of_ble_eq_true hv) h
+
+/-- A batch with no failures, with the geometry as numerals. -/
+theorem Rows.of (K : Known r i later cells last last' H O E bad full top) {gap over s e : ℕ}
+    {t : Tree} (hg : r.gap = gap) (ho : r.over = over)
+    (h : Nat.beq (rows here later cells last last' H O E gap over bad full top s e t) 0 = true) :
+    Rows r i here s e := by
+  subst hg ho
+  exact rows_sound K h
+
+theorem Rows.proved {m : ℕ} (h : Rows r i here 0 (m + 1)) (hv : Rooted r i v)
+    (h0 : here 0 % 256 = 120 ∧ (here 0 >>> 16) % 2 ^ 120 = 0) : Proved r i here m v :=
+  ⟨fun j hj ↦ h j j.zero_le (Nat.lt_succ_of_le hj), hv, h0⟩
+
+end
+
+set_option exponentiation.threshold 8192
+
+namespace Fine
+
+/-- A one at each of 87 positions. -/
+def O : ℕ := 0x100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001
+/-- The top bit at each of 87 positions. -/
+def H : ℕ := 0x800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000
+/-- Bits that no value contains. -/
+def bad : ℕ := 0xe000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000
+/-- One bit for each distance to the next level. -/
+def full : ℕ := 0x1ffffffffffffffffffffffff
+
+theorem layout {a : ℕ} : Layout (QuarticData.row a) H O bad full where
+  ones := (by decide +kernel : O = (2 ^ (40 * 87) - 1) / (2 ^ 40 - 1))
+  marks := by decide +kernel
+  high := (by decide +kernel :
+    bad = (2 ^ (40 * (87 + 10)) - 1) / (2 ^ 40 - 1) * (2 ^ 40 - 2 ^ 37))
+  all := (by decide +kernel : full = 2 ^ (87 + 10) - 1)
+  size := (by decide +kernel :
+    87 + 10 < 256 ∧ 12 * 10 + 87 < 1000 ∧ 0 < 10 ∧ 0 < 87)
+
+end Fine
+
+namespace Coarse
+
+/-- A one at each of 51 positions. -/
+def O : ℕ := 0x100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001
+/-- The top bit at each of 51 positions. -/
+def H : ℕ := 0x800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000800000000080000000008000000000
+/-- Bits that no value contains. -/
+def bad : ℕ := 0xe000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000e000000000
+/-- One bit for each distance to the next level. -/
+def full : ℕ := 0x1ffffffffffffff
+
+theorem layout {a : ℕ} : Layout (AuxData.row a) H O bad full where
+  ones := (by decide +kernel : O = (2 ^ (40 * 51) - 1) / (2 ^ 40 - 1))
+  marks := by decide +kernel
+  high := (by decide +kernel :
+    bad = (2 ^ (40 * (51 + 6)) - 1) / (2 ^ 40 - 1) * (2 ^ 40 - 2 ^ 37))
+  all := (by decide +kernel : full = 2 ^ (51 + 6) - 1)
+  size := (by decide +kernel :
+    51 + 6 < 256 ∧ 12 * 6 + 51 < 1000 ∧ 0 < 6 ∧ 0 < 51)
+
+end Coarse
+
+end Frontier.Benchmark.Generic.Check.Pattern

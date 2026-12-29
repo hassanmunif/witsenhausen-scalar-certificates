@@ -98,8 +98,9 @@ uses the standard library, verifies checksums, checks the nine dependency
 revisions and invokes Lake with warnings treated as errors. It plays no
 role in the proof. Only standard Lean axioms are permitted by the guarded
 checks. The large integer comparisons use kernel reduction. The
-[packed checker](Frontier/Results/BenchmarkCheckRadix.lean) proves that
-the comparisons imply bounds on every legal continuation of a matching
+checkers for [prices](Frontier/Results/BenchmarkCheckCharge.lean) and
+[moves](Frontier/Results/BenchmarkCheckTree.lean) prove that the
+comparisons imply bounds on every legal continuation of a matching
 history. All certificate data enter Lean as ordinary definitions and
 theorem arguments.
 

@@ -178,22 +178,6 @@ theorem Spec.b_mul_d (H : G.Spec) : G.b * G.d = G.K * G.h := by
   unfold d
   field_simp
 
-theorem sample_index_le {y z : ℕ} (hy : y ≤ 2 * G.W) :
-    Inputs.gap G.W (y - G.M * z) ≤ G.W := by
-  unfold Inputs.gap
-  omega
-
-theorem Spec.sample_abs (H : G.Spec) {y z : ℕ} (hzy : G.M * z ≤ y) :
-    |((y : ℝ) - G.W) * (G.h / G.M) - z * G.h| =
-      (Inputs.gap G.W (y - G.M * z) : ℝ) * (G.h / G.M) := by
-  have hm : 0 < (G.M : ℝ) := by exact_mod_cast H.M_pos
-  have he : ((y : ℝ) - G.W) * (G.h / G.M) - z * G.h =
-      ((↑(y - G.M * z : ℕ) : ℝ) - G.W) * (G.h / G.M) := by
-    rw [Nat.cast_sub hzy, Nat.cast_mul]
-    field_simp
-    ring
-  rw [he, abs_mul, abs_of_pos (div_pos H.h_pos hm), Inputs.gap_cast, abs_sub_comm]
-
 theorem Spec.mass_abs_spec (H : G.Spec) (_ha : a < 2) (_hi : i < G.n) (hz : z ≤ G.W)
     (hneg : ∀ x, G.noise (-x) = G.noise x)
     {y : ℝ} (hy : |y| = z * (G.h / G.M)) :

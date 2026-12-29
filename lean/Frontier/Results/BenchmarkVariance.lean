@@ -15,6 +15,8 @@ At a fixed observation the weights may include the likelihood. The variance of e
 contiguous interval is unnormalized. Its mixed difference at two endpoints depends on
 the interior only through its mass and centroid. This gives nonnegative charges indexed
 by pairs of endpoints and permits any subset of these charges to be retained.
+The variance may also be built up by adding one level at a time. This version permits
+zero weights and compares each new level to a block of the most recent ones.
 -/
 
 @[expose] public section
@@ -174,6 +176,28 @@ theorem sum_increment {w s : ℕ → ℝ} {n : ℕ} (hw : ∀ k < n, 0 < w k) :
       rw [sum_range_sub (scatter w s 0)]
       simp [scatter]
 
+/-- The scatter never exceeds the squared loss of a single decoder action. Weights
+may vanish. -/
+theorem scatter_le {w : ℕ → ℝ} {n : ℕ} (hw : ∀ k < n, 0 ≤ w k) (s : ℕ → ℝ) (z : ℝ) :
+    scatter w s 0 n ≤ ∑ i ∈ range n, w i * (s i - z) ^ 2 := by
+  have hw' : ∀ i ∈ range n, 0 ≤ w i := fun i hi ↦ hw i (mem_range.mp hi)
+  unfold scatter
+  rw [Nat.Ico_zero_eq_range]
+  rcases (sum_nonneg hw').eq_or_lt with h | hm
+  · have h₀ := (sum_eq_zero_iff_of_nonneg hw').mp h.symm
+    have hz (f : ℕ → ℝ) : ∑ i ∈ range n, w i * f i = 0 :=
+      sum_eq_zero fun i hi ↦ by rw [h₀ i hi, zero_mul]
+    simp [hz, ← h]
+  have hid : ∑ i ∈ range n, w i * (s i - z) ^ 2 =
+      (∑ i ∈ range n, w i * s i ^ 2) - 2 * (∑ i ∈ range n, w i * s i) * z +
+        (∑ i ∈ range n, w i) * z ^ 2 := by
+    simp only [sum_mul, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
+    exact sum_congr rfl fun i _ ↦ by ring
+  rw [hid]
+  have he := sq_nonneg ((∑ i ∈ range n, w i * s i) - (∑ i ∈ range n, w i) * z)
+  field_simp
+  nlinarith only [he]
+
 /-- Arbitrary local lower estimates, including zero on any discarded intervals, can
 be added and compared to the squared loss of a single decoder action. -/
 theorem sum_le_loss {w s : ℕ → ℝ} {n : ℕ} (hw : ∀ k < n, 0 < w k)
@@ -188,22 +212,100 @@ theorem sum_le_loss {w s : ℕ → ℝ} {n : ℕ} (hw : ∀ k < n, 0 < w k)
         exact increment_nonneg hw hs (mem_range.mp hi) (mem_range.mp hj)
       · exact hl
     _ = scatter w s 0 n := sum_increment hw
-    _ ≤ _ := by
-      by_cases hn : n = 0
-      · simp [hn, scatter]
-      have hm := mass_pos hw (Nat.pos_of_ne_zero hn) le_rfl
-      rw [Nat.Ico_zero_eq_range] at hm
-      unfold scatter
-      rw [Nat.Ico_zero_eq_range]
-      have hid : ∑ i ∈ range n, w i * (s i - z) ^ 2 =
-          (∑ i ∈ range n, w i * s i ^ 2) - 2 * (∑ i ∈ range n, w i * s i) * z +
-            (∑ i ∈ range n, w i) * z ^ 2 := by
-        simp only [sum_mul, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
-        exact sum_congr rfl fun i _ ↦ by ring
-      rw [hid]
-      have he := sq_nonneg ((∑ i ∈ range n, w i * s i) - (∑ i ∈ range n, w i) * z)
-      field_simp
-      nlinarith only [he]
+    _ ≤ _ := scatter_le (fun k hk ↦ (hw k hk).le) s z
+
+/-- Variance added by the level `j` to the levels in `[b,j)`. It is zero if either
+part has no mass. -/
+def recent (w s : ℕ → ℝ) (b j : ℕ) : ℝ :=
+  w j * (∑ k ∈ Ico b j, w k * (s j - s k)) ^ 2 /
+    ((∑ k ∈ Ico b j, w k) * ((∑ k ∈ Ico b j, w k) + w j))
+
+theorem recent_nonneg {w : ℕ → ℝ} {b j : ℕ} (hw : ∀ k ≤ j, 0 ≤ w k) (s : ℕ → ℝ) :
+    0 ≤ recent w s b j := by
+  have hm : 0 ≤ ∑ k ∈ Ico b j, w k := sum_nonneg fun k hk ↦ hw k (mem_Ico.mp hk).2.le
+  have hj := hw j le_rfl
+  unfold recent
+  positivity
+
+/-- The variance of the first levels grows by exactly this amount. -/
+theorem scatter_succ {w : ℕ → ℝ} {j : ℕ} (hw : ∀ k ≤ j, 0 ≤ w k) (s : ℕ → ℝ) :
+    scatter w s 0 (j + 1) = scatter w s 0 j + recent w s 0 j := by
+  have hw' : ∀ k ∈ Ico 0 j, 0 ≤ w k := fun k hk ↦ hw k (mem_Ico.mp hk).2.le
+  have hj := hw j le_rfl
+  unfold scatter recent
+  simp only [sum_Ico_succ_top (Nat.zero_le j), mul_sub, sum_sub_distrib, ← sum_mul]
+  rcases (sum_nonneg hw').eq_or_lt with h | hm
+  · have h₀ := (sum_eq_zero_iff_of_nonneg hw').mp h.symm
+    have hz (f : ℕ → ℝ) : ∑ i ∈ Ico 0 j, w i * f i = 0 :=
+      sum_eq_zero fun i hi ↦ by rw [h₀ i hi, zero_mul]
+    simp only [hz, ← h]
+    rcases hj.eq_or_lt with h' | h'
+    · simp [← h']
+    · field_simp
+      ring
+  · field_simp
+    ring
+
+/-- Mass at distance at least `g` cannot reduce the additional variance if the
+centroid of the present mass is within `g`. -/
+theorem excess_mono {c P Z a Q g : ℝ} (hc : 0 ≤ c) (hP : 0 ≤ P) (hZ : 0 ≤ Z) (ha : 0 ≤ a)
+    (hZg : Z ≤ g * P) (hQ : g * a ≤ Q) :
+    c * Z ^ 2 / (P * (P + c)) ≤ c * (Z + Q) ^ 2 / ((P + a) * (P + a + c)) := by
+  rcases hP.eq_or_lt with rfl | hP
+  · simp only [zero_mul, div_zero]
+    positivity
+  have h₁ : Z * a ≤ Q * P := by
+    nlinarith only [mul_le_mul_of_nonneg_right hZg ha, mul_le_mul_of_nonneg_right hQ hP.le]
+  have hQ₀ : 0 ≤ Q := by
+    by_contra! h
+    nlinarith only [mul_neg_of_neg_of_pos h hP, h₁, mul_nonneg hZ ha]
+  have h₂ : Z * (P + a) ≤ (Z + Q) * P := by linarith only [h₁]
+  have h₃ : Z * (P + a + c) ≤ (Z + Q) * (P + c) := by
+    linarith only [h₁, mul_nonneg hQ₀ hc]
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  have h := mul_le_mul_of_nonneg_left (mul_le_mul h₂ h₃ (by positivity) (by positivity)) hc
+  linarith only [h]
+
+/-- The oldest levels only increase the variance added by the last one. -/
+theorem recent_le {w s : ℕ → ℝ} {b j : ℕ} (hw : ∀ k ≤ j, 0 ≤ w k)
+    (hs : MonotoneOn s (Set.Iic j)) (hb : b ≤ j) : recent w s b j ≤ recent w s 0 j := by
+  have hd {k l : ℕ} (hkl : k ≤ l) (hl : l ≤ j) : s j - s l ≤ s j - s k :=
+    sub_le_sub_left (hs (hkl.trans hl) hl hkl) _
+  have hd₀ {k : ℕ} (hk : k ≤ j) : 0 ≤ s j - s k := sub_nonneg.mpr (hs hk Set.self_mem_Iic hk)
+  have hu (f : ℕ → ℝ) : ∑ k ∈ Ico 0 j, f k = ∑ k ∈ Ico b j, f k + ∑ k ∈ Ico 0 b, f k := by
+    rw [add_comm, sum_Ico_consecutive _ (Nat.zero_le b) hb]
+  unfold recent
+  rw [hu, hu]
+  refine excess_mono (g := s j - s b) (hw j le_rfl)
+    (sum_nonneg fun k hk ↦ hw k (mem_Ico.mp hk).2.le)
+    (sum_nonneg fun k hk ↦ mul_nonneg (hw k (mem_Ico.mp hk).2.le) (hd₀ (mem_Ico.mp hk).2.le))
+    (sum_nonneg fun k hk ↦ hw k ((mem_Ico.mp hk).2.le.trans hb)) ?_ ?_
+  · rw [mul_sum]
+    refine sum_le_sum fun k hk ↦ ?_
+    obtain ⟨h₁, h₂⟩ := mem_Ico.mp hk
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_right (hd h₁ h₂.le) (hw k h₂.le)
+  · rw [mul_sum]
+    refine sum_le_sum fun k hk ↦ ?_
+    have h := (mem_Ico.mp hk).2.le
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left (hd h hb) (hw k (h.trans hb))
+
+/-- Each level may be compared to any block of levels right before it. The sum of
+the additional variances is at most the loss of a single decoder action. -/
+theorem sum_recent_le {w s : ℕ → ℝ} {n : ℕ} (hw : ∀ k < n, 0 ≤ w k)
+    (hs : MonotoneOn s (Set.Iio n)) {b : ℕ → ℕ} (hb : ∀ j, b j ≤ j) (z : ℝ) :
+    ∑ j ∈ range n, recent w s (b j) j ≤ ∑ i ∈ range n, w i * (s i - z) ^ 2 := by
+  refine le_trans ?_ (scatter_le hw s z)
+  calc
+    _ ≤ ∑ j ∈ range n, (scatter w s 0 (j + 1) - scatter w s 0 j) := by
+      refine sum_le_sum fun j hj ↦ ?_
+      have hw' : ∀ k ≤ j, 0 ≤ w k := fun k hk ↦ hw k (hk.trans_lt (mem_range.mp hj))
+      rw [scatter_succ hw', add_sub_cancel_left]
+      exact recent_le hw' (hs.mono fun k hk ↦ lt_of_le_of_lt hk (mem_range.mp hj)) (hb j)
+    _ = _ := by
+      rw [sum_range_sub (scatter w s 0)]
+      simp [scatter]
 
 end
 

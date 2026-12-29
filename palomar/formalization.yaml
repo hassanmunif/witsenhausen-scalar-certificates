@@ -89,11 +89,21 @@ automation:
         spend_usd: "not tracked"
         hardware: "Intel Core i7-13850HX, 22 GB WSL memory"
       prompting_notes: "Preserve the theorem and bound while reducing kernel replay time."
+    - method: "agent"
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: "Lean 4, Lean LSP, leanchecker and con-ron for the offset-based price and move checkers, their soundness proofs and the certificates"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Intel Core i7-13850HX, 22 GB WSL memory"
+      prompting_notes: "Preserve the theorem and bound while reducing the con-ron checking time."
   spend_usd: "not tracked"
   notes: >-
     Under human direction, AI research agents developed the arguments, conducted the numerical
     searches, formalized the proofs in Lean 4 and drafted the manuscript. The statement and the
-    bridge in this folder were written with Claude Opus 5.6.
+    bridge in this folder were written with Claude Opus 5.6, which also developed the present
+    checkers and certificates.
 
 fidelity:
   divergences: >-

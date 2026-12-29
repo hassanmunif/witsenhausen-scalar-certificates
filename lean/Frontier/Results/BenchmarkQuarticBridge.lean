@@ -29,9 +29,9 @@ theorem quartic_decoder (G : Grid) (h : G.rule = some (rho (G.h / G.M))) :
     simp only [noise, h]
     exact rho_neg _ _
   windows := by
-    intro n w s g A B hw hs hg hA hb he r U idx f hinj hf
-    simp only [noise, h] at hf
+    intro n w s g A B hw hg hA hb he r Z C hC
+    simp only [noise, h] at hC
     simp only [F, h, one_mul]
-    exact Quartic.sampling_windows hw hs hg hA hb he r U idx f hinj hf
+    exact Quartic.sampling_bound hw hg hA hb he r Z C hC
 
 end Frontier.Benchmark.Generic.Grid

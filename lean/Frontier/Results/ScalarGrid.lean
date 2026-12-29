@@ -6,7 +6,7 @@ Authors: Hassan Munif
 module
 
 public import Frontier.Results.ScalarRows
-public import Frontier.Results.BenchmarkCheckPack
+public import Frontier.Results.BenchmarkCheckOffset
 public import Frontier.Results.BenchmarkScoreTrial
 
 /-!
@@ -36,7 +36,7 @@ move reduces the target by its integer price, with subtraction truncated at zero
 def checkFrom (d : PriceData) : ℕ → ℕ → List ℕ → ℕ → Bool
   | 0, _, _, target => decide (target = 0)
   | fuel + 1, i, c, target =>
-      Check.allBelow (fun x ↦ if d.legal i c x then
+      Check.Offset.allBelow (fun x ↦ if d.legal i c x then
         checkFrom d fuel (i + 1) (x :: c) (target - d.price i c x)
         else true) (d.over + 1)
 
@@ -60,7 +60,7 @@ private theorem checkFrom_iff {d : PriceData} {fuel i : ℕ} {c : List ℕ} {tar
   | succ fuel ih =>
     have hi : i < d.chain.horizon := by change i < d.horizon; omega
     have hn : d.horizon = i + 1 + fuel := by omega
-    rw [checkFrom, Check.allBelow_iff]
+    rw [checkFrom, Check.Offset.allBelow_iff]
     constructor
     · intro h v r
       cases r with

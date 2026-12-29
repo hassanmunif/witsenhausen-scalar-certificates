@@ -14,12 +14,12 @@ This checks the file hashes, compares the archives with the checked-in sources, 
 
 **From the ZIPs.** Extract [paper5-math.zip](certificates/paper5-math.zip) to a short path. For the full verification, extract [paper5-computations.zip](certificates/paper5-computations.zip) into the same parent directory. Merge the two `paper5-lean` folders. The files are disjoint. The first line of `COMPUTATIONS.sha256` binds the second archive to the mathematical manifest. Keep any existing `.lake` directory to reuse earlier work.
 
-The [SHA-256 inventory](SHA256SUMS) covers the archives and the manuscript. The archives in this revision use a faster checker and a new encoding of the same four numerical certificates. The links printed in the manuscript refer to the original release. Use both archives from one revision.
+The [SHA-256 inventory](SHA256SUMS) covers the archives and the manuscript. The archives in this revision use a faster checker and new certificates for the same four integer targets. The integer prices of observation intervals are computed differently from Section IV of the manuscript, as explained in the [computations guide](lean/COMPUTATIONS.md). The numerical theorems are unchanged. The finite test in `finite_certificate` uses the new prices. The links printed in the manuscript refer to the original release. Use both archives from one revision.
 
 | ZIP | SHA-256 |
 | --- | --- |
-| [Mathematical proofs](certificates/paper5-math.zip) | `751f4a258cc47cf17d60ce20f408ccf0b8b498cb065ede0638e40dcf0c168cab` |
-| [Computations](certificates/paper5-computations.zip) | `6423de7f068a46846ac99d3d6e1f3cff8ac2e4cb2670201d161bae5bfcaddb7d` |
+| [Mathematical proofs](certificates/paper5-math.zip) | `b85d1c4ca8437ce9f5ab119f2b09c6d40fce1ca93bc6d60f193ed223b5ee06fa` |
+| [Computations](certificates/paper5-computations.zip) | `5459a06cdd75a405b705bcea2097fee93bd46c3a10eba1366de349f3df3e9397` |
 
 ## 2. Verify with Lean 4
 
@@ -30,7 +30,7 @@ lake exe cache get
 python verify.py
 ```
 
-This first target builds 88 local modules. It checks the general comparison, finite certification, truncation estimates, the checker for the path inequalities, and the explicit policy cost at both source scales. The numerical lower bounds and approximation ratios at this point depend on two ordinary hypotheses. Each hypothesis gives a bound for two priors on one grid.
+This first target builds 85 local modules. It checks the general comparison, finite certification, truncation estimates, the checker for the path inequalities, and the explicit policy cost at both source scales. The numerical lower bounds and approximation ratios at this point depend on two ordinary hypotheses. Each hypothesis gives a bound for two priors on one grid.
 
 To prove those four inequalities and verify the numerical results unconditionally, run
 
@@ -38,7 +38,7 @@ To prove those four inequalities and verify the numerical results unconditionall
 python verify.py --full
 ```
 
-You can go directly to the full command after fetching dependencies. The second target adds 161 modules, for 249 in total. The [mathematical audit](lean/Frontier/Results/ScalarMath.lean) contains 45 guarded axiom checks. The [full audit](lean/Frontier/Results/ScalarAudit.lean) adds nine. Each checks for exactly `propext`, `Classical.choice` and `Quot.sound`.
+You can go directly to the full command after fetching dependencies. The second target adds 235 modules, for 320 in total. The [mathematical audit](lean/Frontier/Results/ScalarMath.lean) contains 47 guarded axiom checks. The [full audit](lean/Frontier/Results/ScalarAudit.lean) adds nine. Each checks for exactly `propext`, `Classical.choice` and `Quot.sound`.
 
 A first full build can take several hours. The Python helper checks inputs and schedules Lake builds. Its default width is four. Add `--width 2` or `--width 1` to reduce simultaneous builds, and repeat the same command to resume. For an inventory and build plan only, append `--dry-run`. Direct Lake targets are also available on machines with enough memory.
 

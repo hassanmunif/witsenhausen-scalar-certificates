@@ -36,25 +36,45 @@ the general theorem and the direct numerical upper bounds.
 
 ## How the path certificates work
 
-The four certificates contain 2,563,569 history records and 8,508,437
-move witnesses across 39 stages per prior and grid. The
-[checker](Frontier/Results/BenchmarkCheckRadix.lean) uses fixed-width
-records in pages of 64. It extracts fields with shifts and bit masks.
-The proofs use `decide +kernel` on small batches. The kernel checks the
-arithmetic and Lean proves that the batches cover the required ranges.
+The price of an interval depends on the distances between its levels, not
+on their position. The certificates therefore store histories by their
+distances from the newest level. One history record holds the lower bounds
+for all positions of that level. The four certificates contain 426,470
+history records, 1,004,751 price records and 1,672,999 move checks across
+39 stages per prior and grid. Most move checks cover many histories and
+positions at once. The proofs use `decide +kernel` on batches. The kernel
+checks the arithmetic, and Lean proves that the batches cover every
+history and every move.
 
-1. A `Layers` file stores each history's length, base-256 code, lower
-   bound, stronger bound and set of remaining moves. A bound applies
-   only when the code and length match the actual history.
-2. A `Part` file checks control costs and observation prices. Each of the
-   1,358,689 interval records can cite a previously checked, shorter
-   prefix. The observation sum must cover the extra cost claimed beyond
-   that prefix. This lets a move cite a single cumulative price.
-3. Each successful move check sets a bit. The resulting mask must equal
-   the full set of moves or the remaining set from a verified parent.
-   The other moves inherit the parent's stronger bound. Repeating a
-   witness cannot cover a missing move.
-4. `Tally.lift_stage` combines these checks with the next stage's
-   bounds. The `Linked` files apply it backwards from stage 38 to
-   stage 0. The `Complete` files use `Tally.root_lower` at the empty
-   history to prove the four targets above.
+1. [BenchmarkQuadrature](Frontier/Results/BenchmarkQuadrature.lean)
+   defines the prices. At each observation the newest level of an interval
+   adds a certain variance to the earlier levels, evaluated at lower
+   bounds for all masses. `Quadrature.score` is the sum of these
+   increases, rounded down. The price of an interval is its score minus
+   the score without its oldest level. All intervals with the same newest
+   level then add up to a single score.
+   [BenchmarkGridProjection](Frontier/Results/BenchmarkGridProjection.lean)
+   proves that the decoder pays these prices.
+2. A `Mass` file stores the lower masses. `Charge.load_sound` compares
+   them with the grid data.
+3. A `Table` file stores the price records, history records and control
+   prices of some stages.
+   [BenchmarkCheckOffset](Frontier/Results/BenchmarkCheckOffset.lean)
+   defines what a record claims.
+4. A `Price` file checks that each price is at most the score of its
+   distances. Records are visited depth first, so a list of levels reuses
+   the sums of its prefix. See `Charge.prices_sound` in
+   [BenchmarkCheckCharge](Frontier/Results/BenchmarkCheckCharge.lean).
+5. A `Moves` file checks the lower bounds. A batch is a binary tree of
+   history records. Each move check compares the values of a subtree, at
+   all positions of the newest level, with the control price, a price
+   record and a record of the next stage. Bit masks ensure that every
+   record meets every possible move. See `Tree.rows_sound` in
+   [BenchmarkCheckTree](Frontier/Results/BenchmarkCheckTree.lean).
+6. The `Linked` files combine the batches from stage 38 to stage 0, and
+   the `Complete` files state the four targets above.
+
+The manuscript describes an earlier price, which rounds each interval
+separately and also uses upper bounds for the masses. The targets, the
+grids and the numerical theorems are the same. The finite test in
+`Paper5.finite_certificate` uses the new prices.

@@ -1,6 +1,6 @@
 # Palomar project
 
-This folder states the lower bound of Theorem 2 for the [Palomar registry](https://palomar-registry.org) and links it to the proofs in [`../lean`](../lean). The [computations guide](../lean/COMPUTATIONS.md) explains how the packed path certificates establish the four integer inequalities.
+This folder states the lower bound of Theorem 2 for the [Palomar registry](https://palomar-registry.org) and links it to the proofs in [`../lean`](../lean). The [computations guide](../lean/COMPUTATIONS.md) explains how the path certificates establish the four integer inequalities.
 
 - [Challenge.lean](Challenge.lean) is the statement to read. It uses only Mathlib: for `k = 1/5` and `σ = 5`, every pair of Borel measurable controllers costs at least 0.165435159591612.
 - [Solution.lean](Solution.lean) repeats the definitions and derives the bound from `Tail.of_integer` and the checked path certificates in `../lean`.
@@ -28,19 +28,23 @@ for file in Frontier/Results/BenchmarkCheck*.lean; do
 done
 ```
 
-For a two-worker estimate, export the stage 14 proof for the first fine-grid prior with its dependencies. The theorem takes the next stage's bound as an argument, so the export isolates this stage.
+For `con-ron`, export the complete proof and check it with two workers. After building `Solution` in this folder with `lake build Solution`, run
 
 ```sh
-leanexport Frontier.Results.BenchmarkCheckRadixJ0Part24 -- \
-  Frontier.Benchmark.Generic.BenchmarkCheckRadixJ0.S14.proved > stage14.ndjson
-/usr/bin/time -f '%e' con-ron --jobs=2 stage14.ndjson
+export LEAN_PATH="$(lake env printenv LEAN_PATH)"
+leanexport Solution -- Quot Quot.mk Quot.lift Quot.ind \
+  WitsenhausenSpec.lower_bound propext Quot.sound Classical.choice > solution.export
+/usr/bin/time -f '%e' con-ron --jobs=2 --verified solution.export
 ```
 
-This stage checks 73,859 of the 8,508,437 move witnesses. Multiplying its elapsed time by about 115.2 gives an estimate for the certificates.
+Measured on an Intel Core i7-13850HX under WSL with 22 GB of memory:
 
-On an Intel Core i7-13850HX under WSL with 22 GB of memory, the 164 module times summed to 5,525.80 seconds. The two-worker `con-ron` run took 81.51 seconds, giving a scaled estimate of 9,389.82 seconds. Together these give **4 h 08 min 36 s** for certificate replay.
+| Check | Scope | Time |
+| --- | --- | ---: |
+| `leanchecker` | 236 `BenchmarkCheck*` modules, summed | 1,516 s |
+| `con-ron --jobs=2 --verified` | Complete proof, 88,174 declarations | 1,527 s |
 
-The mix of observation sums and moves varies by stage. The per-module timings include repeated startup work and some runs overlapped with compilation. The estimates exclude the build, the rest of the mathematical proof and any differences in the registry's hardware.
+The `con-ron` run had the machine to itself. Up to four `leanchecker` runs overlapped, and their times include repeated startup work. The `leanchecker` sum excludes the rest of the mathematical proof. Neither figure includes the build or the export, and the registry's hardware may differ.
 
 ## Submitting
 

@@ -7,14 +7,18 @@ module
 
 public import Frontier.Results.BenchmarkCheckPrice
 public import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.Ring
 
 /-!
 # A finite integer rule for each observation interval
 
 The input list gives distances from the final level to each earlier level,
 newest first. Relative positions permit one check to serve many histories.
-Only a consecutive subinterval of samples need be evaluated for a claimed
-floor. No hypothesis about the remaining samples is required.
+The price of a level is the variance that it adds to the levels before it, at
+the lower masses. The price of an interval is the part due to its oldest level,
+so that the prices of nested intervals telescope.
 -/
 
 @[expose] public section
@@ -46,22 +50,6 @@ theorem total_eq (f : ℕ → ℕ) (n : ℕ) : total f n = ∑ i ∈ range n, f 
   | zero => simp [total]
   | succ n ih => rw [total, ih, sum_range_succ, Nat.add_comm]
 
-/-- Integer division rounds the charge down. If an endpoint vanishes,
-the quotient is zero, including any case with denominator zero. -/
-def unit (a B c u v D : ℕ) : ℕ :=
-  (a * c * (a * u * u * (B + c) + c * v * v * (a + B) +
-    2 * u * v * (a + B) * (B + c))) /
-    ((a + B + c) * (a + B) * (B + c) * D * D)
-
-/-- Gap from the first to the last level. -/
-def span (o : List ℕ) : ℕ := o.getLastD 0
-
-/-- Distance of the interior level with reverse index r from the last level. -/
-def back (o : List ℕ) (r : ℕ) : ℕ := o.getD r 0
-
-/-- Distance of the same level from the first. -/
-def front (o : List ℕ) (r : ℕ) : ℕ := span o - back o r
-
 variable (q : Quadrature)
 
 /-- The absolute sample coordinate relative to the center of the likelihood. -/
@@ -69,67 +57,128 @@ def index (y z : ℕ) : ℕ :=
   let a := y - q.M * z
   (q.W - a) + (a - q.W)
 
-/-- Weighted sum over the interior, enumerated from right to left. -/
-def interior (f : ℕ → ℕ → ℕ) (i : ℕ) (o : List ℕ) (y : ℕ) (dist : ℕ → ℕ) : ℕ :=
-  total (fun r ↦ f (i - (r + 1)) (q.index y (front o r)) * dist r) (o.length - 1)
+/-- Lower mass at stage `s` as a function of the observation position, which runs
+over `[0, 2 * W]` with the level at `W`. -/
+def wing (s y : ℕ) : ℕ := if y ≤ 2 * q.W then q.lo s (q.index y 0) else 0
 
-/-- An upper bound for interior mass. -/
-def middle (i : ℕ) (o : List ℕ) (y : ℕ) : ℕ :=
-  q.interior q.hi i o y (fun _ ↦ 1)
+/-- Total mass of the earlier levels of a block. The block ends at stage `i`, its
+newest level has position `y`, and `o` lists the offsets of the others, newest first. -/
+def mass : ℕ → List ℕ → ℕ → ℕ
+  | _, [], _ => 0
+  | i, g :: o, y => q.wing (i - 1) (y + q.M * g) + mass (i - 1) o y
 
-/-- Lower numerator for the distance from the left endpoint to the centroid. -/
-def leftNum (i : ℕ) (o : List ℕ) (y : ℕ) : ℕ :=
-  if o.length ≤ 2 then front o 0 else q.interior q.lo i o y (front o)
+/-- First moment of the same masses about the newest level, in sixteenths of a step. -/
+def moment : ℕ → List ℕ → ℕ → ℕ
+  | _, [], _ => 0
+  | i, g :: o, y => 16 * g * q.wing (i - 1) (y + q.M * g) + moment (i - 1) o y
 
-/-- Lower numerator for the distance from the centroid to the right endpoint. -/
-def rightNum (i : ℕ) (o : List ℕ) (y : ℕ) : ℕ :=
-  if o.length ≤ 2 then back o 0 else q.interior q.lo i o y (back o)
+/-- Additional variance due to a new level of mass `c` at distance `z / P` from the
+centroid of a set of mass `P`. An empty set gives zero. -/
+def split (c P z : ℕ) : ℕ := c * (z * z) / (P * (P + c))
 
-/-- No mass division is needed when there is at most one interior level. -/
-def divisor (i : ℕ) (o : List ℕ) (y : ℕ) : ℕ :=
-  if o.length ≤ 2 then 1 else q.middle i o y
+/-- Loss at one sample due to the newest level of a block. -/
+def gain (i : ℕ) (o : List ℕ) (y : ℕ) : ℕ :=
+  split (q.wing i y) (q.mass i o y) (q.moment i o y)
 
-/-- The nonnegative integer charge at one sample. -/
-def sample (i : ℕ) (o : List ℕ) (y : ℕ) : ℕ :=
-  unit (q.lo (i - o.length) (q.index y 0)) (q.middle i o y)
-    (q.lo i (q.index y (span o))) (q.leftNum i o y) (q.rightNum i o y) (q.divisor i o y)
+/-- Integer price of the newest level given all other levels of the block. -/
+def score (i : ℕ) (o : List ℕ) : ℕ :=
+  (∑ y ∈ range (2 * q.W + 1), q.gain i o y) / (32000 * q.M)
 
-/-- Sum over a consecutive subinterval. -/
-def partialSum (i : ℕ) (o : List ℕ) (first count : ℕ) : ℕ :=
-  total (fun y ↦ q.sample i o (first + y)) count
+/-- Part of the price due to the oldest level of the block. -/
+def delta (i : ℕ) (o : List ℕ) : ℕ := q.score i o - q.score i o.dropLast
 
-theorem partialSum_eq (i : ℕ) (o : List ℕ) (first count : ℕ) :
-    q.partialSum i o first count = ∑ y ∈ Ico first (first + count), q.sample i o y := by
-  rw [partialSum, total_eq, sum_Ico_eq_sum_range, Nat.add_sub_cancel_left]
+theorem mass_append (i : ℕ) (o : List ℕ) (g y : ℕ) :
+    q.mass i (o ++ [g]) y = q.mass i o y + q.wing (i - o.length - 1) (y + q.M * g) := by
+  induction o generalizing i with
+  | nil => simp [mass]
+  | cons x o ih =>
+    rw [List.cons_append, mass, mass, ih, List.length_cons, add_assoc,
+      show i - 1 - o.length = i - (o.length + 1) by omega]
 
-/-- Integer charge over all retained observations for this interval. -/
-def delta (i : ℕ) (o : List ℕ) : ℕ :=
-  q.partialSum i o (q.M * span o) (2 * q.W + 1 - q.M * span o) / (125 * q.M)
+theorem moment_append (i : ℕ) (o : List ℕ) (g y : ℕ) :
+    q.moment i (o ++ [g]) y =
+      q.moment i o y + 16 * g * q.wing (i - o.length - 1) (y + q.M * g) := by
+  induction o generalizing i with
+  | nil => simp [moment]
+  | cons x o ih =>
+    rw [List.cons_append, moment, moment, ih, List.length_cons, add_assoc,
+      show i - 1 - o.length = i - (o.length + 1) by omega]
 
-/-- Verify a proposed lower bound on one charge using a contiguous sample window. -/
-def check (r : ChargeRow) : Bool :=
-  decide (q.M * span r.offsets ≤ r.first) &&
-  decide (r.first + r.count ≤ 2 * q.W + 1) &&
-  decide (r.lower ≤ q.partialSum r.stage r.offsets r.first r.count / (125 * q.M))
+theorem mass_eq (i : ℕ) (o : List ℕ) (y : ℕ) :
+    q.mass i o y = ∑ r ∈ range o.length, q.wing (i - (r + 1)) (y + q.M * o.getD r 0) := by
+  induction o generalizing i with
+  | nil => simp [mass]
+  | cons x o ih =>
+    rw [mass, ih, List.length_cons, sum_range_succ', add_comm]
+    simp only [List.getD_cons_succ, List.getD_cons_zero, Nat.sub_sub, Nat.add_comm 1, zero_add]
 
-theorem delta_eq (i : ℕ) (o : List ℕ) :
-    q.delta i o = (∑ y ∈ Ico (q.M * span o) (2 * q.W + 1), q.sample i o y) /
-      (125 * q.M) := by
-  rw [delta, partialSum_eq]
-  by_cases h : q.M * span o ≤ 2 * q.W + 1
-  · rw [Nat.add_sub_of_le h]
-  · rw [Nat.sub_eq_zero_of_le (by omega), add_zero, Ico_self,
-      Ico_eq_empty_of_le (by omega : 2 * q.W + 1 ≤ q.M * span o)]
+theorem moment_eq (i : ℕ) (o : List ℕ) (y : ℕ) :
+    q.moment i o y = ∑ r ∈ range o.length,
+      16 * o.getD r 0 * q.wing (i - (r + 1)) (y + q.M * o.getD r 0) := by
+  induction o generalizing i with
+  | nil => simp [moment]
+  | cons x o ih =>
+    rw [moment, ih, List.length_cons, sum_range_succ', add_comm]
+    simp only [List.getD_cons_succ, List.getD_cons_zero, Nat.sub_sub, Nat.add_comm 1, zero_add]
 
-/-- Dropping observations outside the tested window is sound for every table. -/
-theorem check_sound {r : ChargeRow} (hc : q.check r = true) :
-    r.lower ≤ q.delta r.stage r.offsets := by
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, partialSum_eq] at hc
-  rw [delta_eq]
-  refine hc.2.trans (Nat.div_le_div_right (sum_le_sum_of_subset_of_nonneg ?_ ?_))
-  · intro y hy
-    exact mem_Ico.mpr ⟨hc.1.1.trans (mem_Ico.mp hy).1, (mem_Ico.mp hy).2.trans_le hc.1.2⟩
-  · exact fun _ _ _ ↦ Nat.zero_le _
+theorem moment_le {o : List ℕ} {g : ℕ} (h : ∀ x ∈ o, x ≤ g) (i y : ℕ) :
+    q.moment i o y ≤ 16 * g * q.mass i o y := by
+  induction o generalizing i with
+  | nil => simp [moment]
+  | cons x o ih =>
+    rw [moment, mass, mul_add]
+    exact Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (h x (by simp))))
+      (ih (fun u hu ↦ h u (List.mem_cons_of_mem _ hu)) _)
+
+/-- Mass beyond the centroid cannot reduce the additional variance. -/
+theorem split_mono {P z g : ℕ} (h : z ≤ g * P) (c a : ℕ) :
+    split c P z ≤ split c (P + a) (z + g * a) := by
+  unfold split
+  rcases Nat.eq_zero_or_pos (P * (P + c)) with h₀ | hB
+  · simp [h₀]
+  have hP : 0 < P := Nat.pos_of_mul_pos_right hB
+  have h₁ : z * (P + a) ≤ (z + g * a) * P := by nlinarith only [Nat.mul_le_mul_right a h]
+  have h₂ : z * (P + a + c) ≤ (z + g * a) * (P + c) := by
+    nlinarith only [h₁, Nat.zero_le (g * a * c)]
+  rw [Nat.le_div_iff_mul_le (by positivity)]
+  refine Nat.le_of_mul_le_mul_right ?_ hB
+  calc
+    _ = c * (z * z) / (P * (P + c)) * (P * (P + c)) * ((P + a) * (P + a + c)) := by ring
+    _ ≤ c * (z * z) * ((P + a) * (P + a + c)) :=
+      Nat.mul_le_mul_right _ (Nat.div_mul_le_self _ _)
+    _ = c * (z * (P + a) * (z * (P + a + c))) := by ring
+    _ ≤ c * ((z + g * a) * P * ((z + g * a) * (P + c))) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul h₁ h₂)
+    _ = _ := by ring
+
+/-- One more level behind all others can only increase the price. -/
+theorem score_append {o : List ℕ} {g : ℕ} (h : ∀ x ∈ o, x ≤ g) (i : ℕ) :
+    q.score i o ≤ q.score i (o ++ [g]) := by
+  refine Nat.div_le_div_right (sum_le_sum fun y _ ↦ ?_)
+  rw [gain, gain, mass_append, moment_append]
+  exact split_mono (q.moment_le h i y) _ _
+
+@[simp] theorem score_nil (i : ℕ) : q.score i [] = 0 := by
+  simp [score, gain, split, mass, moment]
+
+/-- The prices of all nested intervals add up to the price of the newest level. -/
+theorem sum_delta {o : List ℕ} (h : o.Pairwise (· ≤ ·)) (i : ℕ) :
+    ∑ r ∈ range o.length, q.delta i (o.take (r + 1)) = q.score i o := by
+  suffices H : ∀ m ≤ o.length,
+      ∑ r ∈ range m, q.delta i (o.take (r + 1)) = q.score i (o.take m) by
+    simpa using H _ le_rfl
+  intro m
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    intro hm
+    have he : o.take (m + 1) = o.take m ++ [o[m]] := (List.take_append_getElem hm).symm
+    have h' := h.sublist (List.take_sublist (m + 1) o)
+    have hs : q.score i (o.take m) ≤ q.score i (o.take (m + 1)) := by
+      rw [he] at h' ⊢
+      exact q.score_append (fun x hx ↦ (List.pairwise_append.mp h').2.2 x hx _ (by simp)) i
+    rw [sum_range_succ, ih (by omega), delta, he, List.dropLast_concat, ← he,
+      Nat.add_sub_of_le hs]
 
 end Quadrature
 end Frontier.Benchmark
