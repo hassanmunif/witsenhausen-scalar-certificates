@@ -107,33 +107,11 @@ def closure(keys, past):
 
 
 def phases(graph, past):
-    """Order the compressed integer proofs after the mathematical target."""
-    def named(*suffixes):
-        return {x for x in graph if x.endswith(suffixes)}
-
-    parts = {x for x in graph if re.search(r"Check\w+J\d+Part\d+$", x)}
+    """Order the integer proofs after the mathematical target."""
+    # Check all batches before the short files that combine their stages.
+    parts = {x for x in graph if re.search(r"J\d+(?:Mass|Table|Price|Moves)\d*$", x)}
     if parts:
-        data = closure(parts, past) - parts
-        layers = {x for x in data if re.search(r"Layers\d+$", x)}
-        yield closure(data - layers, past)
-        yield closure({x for x in layers if "Aux" not in x}, past)
-        yield closure(layers, past)
-
-        # A long proof lane can start with two independent predecessors.
-        # Prebuild the shorter arm alongside any auxiliary certificate.
-        short = {x for x in parts if "Aux" in x}
-        for x in parts:
-            parents = graph[x] & parts
-            if len(parents) > 1:
-                longest = max(parents, key=lambda p: (len(past[p] & parts), p))
-                short.update(parents - {longest})
-        yield closure(short, past)
         yield closure(parts, past)
-
-        # Leave the joins for the last call so the large integer proofs need
-        # only one further traversal, for the final check.
-        joins = named("RadixJ0Linked", "RadixJ1Linked")
-        yield {x for x in graph if x not in joins and not past[x] & joins}
     yield set(graph)
 
 

@@ -40,7 +40,7 @@ def check_archives():
     print(f"Matched {len(lines)} SHA-256 digests.")
 
     seen = set()
-    for part, count in (("math", 88), ("computations", 161)):
+    for part, count in (("math", 85), ("computations", 235)):
         modules = 0
         with zipfile.ZipFile(CERT / f"paper5-{part}.zip") as archive:
             for info in archive.infolist():

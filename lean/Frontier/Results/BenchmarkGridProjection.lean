@@ -6,7 +6,6 @@ Authors: Hassan Munif
 module
 
 public import Frontier.Results.BenchmarkGrid
-public import Frontier.Results.BenchmarkChargeBound
 public import Frontier.Results.BenchmarkSampling
 
 /-!
@@ -15,7 +14,9 @@ public import Frontier.Results.BenchmarkSampling
 The displacement alphabet retains all offsets in finite blocks and charges
 only the first omitted displacement on overflow. A common translation of
 all levels and source knots preserves control costs. On this same translated
-grid, the Gaussian sampling bound funds all charged intervals together.
+grid, the Gaussian sampling bound funds all charged intervals together. The
+prices of the intervals with a common last level telescope to the variance which
+that level adds to the longest block without overflow.
 -/
 
 @[expose] public section
@@ -232,34 +233,123 @@ private theorem price_le (a : ℕ) (k : ℕ → ℤ) (j : ℕ) :
     rw [mem_range] at hr
     rw [suffix, show j - (j - 1 - r) = r + 1 by omega]
 
-/-- Observation indices for a finite block, measured on the common translated
-observation lattice in signed integer units. -/
-def sampleIndex (k : ℕ → ℤ) (i _j y : ℕ) : ℤ := k i * G.M + y - G.W
+/-- Offsets from the level `j` to all earlier levels, newest first. They are exact
+as long as no symbol overflows. -/
+def offsets (k : ℕ → ℤ) (j : ℕ) : List ℕ :=
+  offsetsAux G.K (G.K + G.symbol k j) (G.history k j)
 
-theorem sampleIndex_injective (k : ℕ → ℤ) (i j : ℕ) :
-    Function.Injective (G.sampleIndex k i j) := by
+private theorem aux_take (base : ℕ) (xs : List ℕ) (m : ℕ) :
+    offsetsAux G.K base (xs.take m) = (offsetsAux G.K base xs).take m := by
+  induction xs generalizing base m with
+  | nil => simp [offsetsAux]
+  | cons x xs ih => cases m with
+    | zero => simp [offsetsAux]
+    | succ m => simp only [List.take_succ_cons, offsetsAux, ih]
+
+theorem offsets_suffix (k : ℕ → ℤ) (i j : ℕ) :
+    offsetsOf G.K (G.suffix k i j) = (G.offsets k j).take (j - i) :=
+  G.aux_take _ _ _
+
+private theorem valid_mono {l : ℕ} (hil : i ≤ l) (h : valid G.over (G.suffix k i j)) :
+    valid G.over (G.suffix k l j) := by
+  simp only [valid, List.all_eq_true, suffix, List.mem_cons] at h ⊢
+  refine fun x hx ↦ h x (hx.imp_right fun hx ↦ ?_)
+  rw [← min_eq_left (Nat.sub_le_sub_left hil j), ← List.take_take] at hx
+  exact List.mem_of_mem_take hx
+
+/-- First index of the longest block without overflow that ends at `j`. -/
+def first (k : ℕ → ℤ) (j : ℕ) : ℕ :=
+  Nat.find (p := fun i ↦ i = j ∨ valid G.over (G.suffix k i j)) ⟨j, Or.inl rfl⟩
+
+theorem first_le (k : ℕ → ℤ) (j : ℕ) : G.first k j ≤ j := Nat.find_min' _ (Or.inl rfl)
+
+private theorem valid_first (hij : G.first k j < j) :
+    valid G.over (G.suffix k (G.first k j) j) :=
+  (Nat.find_spec (p := fun i ↦ i = j ∨ valid G.over (G.suffix k i j)) ⟨j, Or.inl rfl⟩).resolve_left
+    hij.ne
+
+private theorem not_valid_of_lt (hi : i < G.first k j) : ¬ valid G.over (G.suffix k i j) :=
+  fun h ↦ Nat.find_min _ hi (Or.inr h)
+
+/-- Offsets of the longest block without overflow. -/
+def block (k : ℕ → ℤ) (j : ℕ) : List ℕ := (G.offsets k j).take (j - G.first k j)
+
+theorem block_spec (hk : MonotoneOn k (Set.Iio G.n)) (hj : j < G.n) :
+    (G.block k j).length = j - G.first k j ∧ ∀ r < (G.block k j).length,
+      ((G.block k j).getD r 0 : ℤ) = k j - k (j - (r + 1)) := by
+  rcases (G.first_le k j).eq_or_lt with h | h
+  · simp [block, h]
+  · have hs := G.offsets_spec hk h hj (G.valid_first h)
+    rw [offsets_suffix] at hs
+    exact ⟨hs.1, hs.2.2⟩
+
+private theorem block_sorted (hk : MonotoneOn k (Set.Iio G.n)) (hj : j < G.n) :
+    (G.block k j).Pairwise (· ≤ ·) := by
+  obtain ⟨_, hs⟩ := G.block_spec hk hj
+  rw [List.pairwise_iff_getElem]
+  intro u v hu hv huv
+  have h₁ := hs u hu
+  have h₂ := hs v hv
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hu, Option.getD_some] at h₁
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hv, Option.getD_some] at h₂
+  have hm := hk (show j - (v + 1) ∈ Set.Iio G.n from (Nat.sub_le _ _).trans_lt hj)
+    (show j - (u + 1) ∈ Set.Iio G.n from (Nat.sub_le _ _).trans_lt hj) (by omega)
+  omega
+
+private theorem reverse_sum {α : Type*} [AddCommMonoid α] (f : ℕ → α) (i j : ℕ) :
+    ∑ l ∈ Ico i j, f l = ∑ r ∈ range (j - i), f (j - (r + 1)) := by
+  rw [sum_Ico_eq_sum_range, ← sum_range_reflect]
+  refine sum_congr rfl fun r hr ↦ ?_
+  rw [mem_range] at hr
+  rw [show i + (j - i - 1 - r) = j - (r + 1) by omega]
+
+/-- The prices of all intervals with last level `j` add up to a single price. -/
+theorem sum_delta (a : ℕ) (hk : MonotoneOn k (Set.Iio G.n)) (hj : j < G.n) :
+    ∑ i ∈ range j, (G.row a).prices.delta j (G.suffix k i j) =
+      (G.row a).q.score j (G.block k j) := by
+  have he (i : ℕ) : (G.row a).prices.delta j (G.suffix k i j) =
+      if valid G.over (G.suffix k i j) then
+        (G.row a).q.delta j ((G.offsets k j).take (j - i)) else 0 := by
+    rw [← offsets_suffix]
+    rfl
+  rw [← sum_range_add_sum_Ico _ (G.first_le k j), sum_eq_zero fun i hi ↦ ?_, zero_add,
+    ← Quadrature.sum_delta _ (G.block_sorted hk hj), (G.block_spec hk hj).1, reverse_sum]
+  · refine sum_congr rfl fun r hr ↦ ?_
+    rw [mem_range] at hr
+    have hf := G.first_le k j
+    rw [he, ite_eq_left (G.valid_mono (by omega) (G.valid_first (by omega))), block,
+      List.take_take, min_eq_left (by omega), show j - (j - (r + 1)) = r + 1 by omega]
+  · rw [he, ite_eq_right (G.not_valid_of_lt (mem_range.mp hi))]
+
+/-- Observation indices in the window of the level `j`, measured on the common
+translated observation lattice in signed integer units. -/
+def sampleIndex (k : ℕ → ℤ) (j y : ℕ) : ℤ := k j * G.M + y - G.W
+
+theorem sampleIndex_injective (k : ℕ → ℤ) (j : ℕ) :
+    Function.Injective (G.sampleIndex k j) := by
   intro u v huv
   unfold sampleIndex at huv
   omega
 
-/-- The window is empty if the block contains an overflow symbol. -/
-def sampleWindow (k : ℕ → ℤ) (i j : ℕ) : Finset ℕ :=
-  if valid G.over (G.suffix k i j) then
-    Ico (G.M * Quadrature.span (offsetsOf G.K (G.suffix k i j))) (2 * G.W + 1)
-  else ∅
+/-- Lower mass of the level `l` at an observation index, zero outside its window. -/
+def level (a : ℕ) (k : ℕ → ℤ) (z : ℤ) (l : ℕ) : ℕ :=
+  if |z - k l * G.M| ≤ G.W then G.massLo a l (z - k l * G.M).natAbs else 0
+
+private theorem wing_eq (a : ℕ) {z : ℤ} {l y : ℕ} (h : z - k l * G.M = (y : ℤ) - G.W) :
+    (G.row a).q.wing l y = G.level a k z l := by
+  have hi : (G.row a).q.index y 0 = (z - k l * G.M).natAbs := by
+    change G.W - (y - G.M * 0) + (y - G.M * 0 - G.W) = _
+    omega
+  rw [Quadrature.wing, hi, level]
+  change (if y ≤ 2 * G.W then G.massLo a l _ else 0) = _
+  congr 1
+  rw [h, abs_le, eq_iff_iff]
+  omega
 
 noncomputable section
 
 /-- Location of a lattice level in physical units at an arbitrary origin. -/
 def signal (r : ℝ) (k : ℕ → ℤ) (i : ℕ) : ℝ := r + (k i : ℝ) * G.h
-
-/-- Physical location of a retained observation. -/
-def samplePoint (r : ℝ) (k : ℕ → ℤ) (i j y : ℕ) : ℝ :=
-  r + (G.sampleIndex k i j y : ℝ) * (G.h / G.M)
-
-/-- Rescale the directed integer estimate at a sample. -/
-def sampleCost (a : ℕ) (k : ℕ → ℤ) (i j y : ℕ) : ℝ :=
-  G.h ^ 2 / G.P * (G.row a).q.sample j (offsetsOf G.K (G.suffix k i j)) y
 
 private theorem signal_mono (H : G.Spec) (r : ℝ) (hk : MonotoneOn k (Set.Iio G.n)) :
     MonotoneOn (G.signal r k) (Set.Iio G.n) := by
@@ -267,43 +357,18 @@ private theorem signal_mono (H : G.Spec) (r : ℝ) (hk : MonotoneOn k (Set.Iio G
   exact add_le_add_right (mul_le_mul_of_nonneg_right
     (by exact_mod_cast hk hi hj hij) H.h_pos.le) _
 
-private theorem signal_sub (r : ℝ) {l : ℕ} (hl : (l : ℤ) = k j - k i) :
-    G.signal r k j - G.signal r k i = l * G.h := by
-  have he : (l : ℝ) = (k j : ℝ) - k i := by exact_mod_cast hl
-  rw [he, signal, signal]
-  ring
-
-private theorem sample_sub (H : G.Spec) (r : ℝ) (k : ℕ → ℤ) (i j y : ℕ) :
-    G.samplePoint r k i j y - G.signal r k i = ((y : ℝ) - G.W) * (G.h / G.M) := by
-  have hm := H.M_pos
-  unfold samplePoint signal sampleIndex
-  push_cast
-  field_simp
-  ring
-
-private theorem sample_distance (H : G.Spec) {r : ℝ} {l y z : ℕ}
-    (hz : G.signal r k l - G.signal r k i = z * G.h) (hy : G.M * z ≤ y) :
-    |G.samplePoint r k i j y - G.signal r k l| =
-      (Inputs.gap G.W (y - G.M * z) : ℝ) * (G.h / G.M) := by
-  rw [← H.sample_abs hy, ← G.sample_sub H r k i j y, ← hz, sub_sub_sub_cancel_right]
-
 /-- A positive, even effective noise kernel and the sampling inequality
-it satisfies on every finite observation lattice. -/
+it satisfies on every finite observation lattice. At each observation any lower bound
+on the loss of the levels inside the window is permitted. -/
 structure DecoderBounds : Prop where
   pos : ∀ x, 0 < G.noise x
   neg : ∀ x, G.noise (-x) = G.noise x
   windows : ∀ {n : ℕ} {w s : ℕ → ℝ} {g : ℝ → ℝ} {A B : ℝ},
-    (∀ i < n, 0 < w i) → MonotoneOn s (Set.Iio n) →
-    Measurable g → 0 ≤ A → (∀ y, |g y| ≤ A * |y| + B) →
-    0 < G.h / G.M → ∀ r : ℝ, ∀ U : ℕ → ℕ → Finset ℕ,
-    ∀ idx : ℕ → ℕ → ℕ → ℤ, ∀ f : ℕ → ℕ → ℕ → ℝ,
-    (∀ i j, Function.Injective (idx i j)) →
-    (∀ j < n, ∀ i < j, ∀ t ∈ U i j,
-      (∀ k, i ≤ k → k ≤ j → |r + idx i j t * (G.h / G.M) - s k| ≤ G.W * (G.h / G.M)) ∧
-        f i j t ≤ increment
-          (fun k ↦ w k * G.noise (r + idx i j t * (G.h / G.M) - s k)) s i j) →
-    G.F * (G.h / G.M) * (∑ j ∈ range n, ∑ i ∈ range j, ∑ t ∈ U i j, f i j t) ≤
-      ∑ i ∈ range n, w i * gaussianCondRisk g (s i)
+    (∀ i < n, 0 < w i) → Measurable g → 0 ≤ A → (∀ y, |g y| ≤ A * |y| + B) →
+    0 < G.h / G.M → ∀ r : ℝ, ∀ Z : Finset ℤ, ∀ C : ℤ → ℝ,
+    (∀ z ∈ Z, ∀ u, C z ≤ ∑ i ∈ range n with |r + z * (G.h / G.M) - s i| ≤ G.W * (G.h / G.M),
+      w i * G.noise (r + z * (G.h / G.M) - s i) * (s i - u) ^ 2) →
+    G.F * (G.h / G.M) * (∑ z ∈ Z, C z) ≤ ∑ i ∈ range n, w i * gaussianCondRisk g (s i)
 
 /-- The elementary two-sided estimate with a uniform attenuation. -/
 theorem gaussian_decoder (H : G.Spec) (h : G.rule = none) : G.DecoderBounds where
@@ -312,84 +377,111 @@ theorem gaussian_decoder (H : G.Spec) (h : G.rule = none) : G.DecoderBounds wher
     exact gaussianPDFReal_pos _ _ _ one_ne_zero
   neg x := by simp [noise, h, gaussianPDFReal]
   windows := by
-    intro n w s g A B hw hs hg hA hb he r U idx f hinj hf
-    simp only [noise, h] at hf
+    intro n w s g A B hw hg hA hb he r Z C hC
+    simp only [noise, h] at hC
     simp only [F, h]
-    exact sampling_windows hw hs hg hA hb he H.mesh_le r U idx f hinj hf
+    exact sampling_bound hw hg hA hb he H.mesh_le r Z C hC
 
-private theorem exact_sample (H : G.Spec) (HD : G.DecoderBounds) (ha : a < 2) (r : ℝ)
-    (hk : MonotoneOn k (Set.Iio G.n))
-    (hj : j < G.n) (hij : i < j) {y : ℕ} (hy : y ∈ G.sampleWindow k i j) :
-    (∀ l, i ≤ l → l ≤ j →
-      |G.samplePoint r k i j y - G.signal r k l| ≤ G.W * (G.h / G.M)) ∧
-      G.sampleCost a k i j y ≤
-        increment (fun l ↦ G.prior a l * G.noise (G.samplePoint r k i j y - G.signal r k l))
-          (G.signal r k) i j := by
-  let o := offsetsOf G.K (G.suffix k i j)
-  have hv : valid G.over (G.suffix k i j) := by
-    by_contra hv
-    simp [sampleWindow, hv] at hy
-  rw [sampleWindow, ite_eq_left hv, mem_Ico] at hy
-  obtain ⟨hl, hw, hback⟩ := G.offsets_spec hk hij hj hv
-  have hwid : G.signal r k j - G.signal r k i = Quadrature.span o * G.h := G.signal_sub r hw
-  have hs := G.signal_mono H r hk
-  have hd {l z : ℕ} (hlj : l ≤ j) (hz : G.signal r k l - G.signal r k i = z * G.h) :
-      |G.samplePoint r k i j y - G.signal r k l| =
-        (Inputs.gap G.W (y - G.M * z) : ℝ) * (G.h / G.M) := by
-    have hle : (z : ℝ) * G.h ≤ (Quadrature.span o : ℝ) * G.h := by
-      rw [← hz, ← hwid]
-      gcongr
-      exact hs (hlj.trans_lt hj) hj hlj
-    have hz' : z ≤ Quadrature.span o := by exact_mod_cast le_of_mul_le_mul_right hle H.h_pos
-    exact G.sample_distance H hz ((Nat.mul_le_mul_left G.M hz').trans hy.1)
-  have hidx (z : ℕ) : Inputs.gap G.W (y - G.M * z) ≤ G.W := sample_index_le (by omega)
-  constructor
-  · intro l hil hlj
-    have hki : k i ≤ k l := hk (hij.trans hj) (hlj.trans_lt hj) hil
-    let z := (k l - k i).toNat
-    have hz : (z : ℤ) = k l - k i := Int.toNat_of_nonneg (sub_nonneg.mpr hki)
-    rw [hd hlj (G.signal_sub r hz)]
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hidx z)
-      (div_nonneg H.h_pos.le (Nat.cast_nonneg _))
-  · let w := fun l ↦ G.prior a l * G.noise (G.samplePoint r k i j y - G.signal r k l)
-    have hw' (l : ℕ) (hl' : l < G.n) : 0 < w l :=
-      mul_pos (H.prior_pos ha hl') (HD.pos _)
-    have hc : Quadrature.Window (G.row a).q w (G.signal r k) G.P G.h i j y o := by
-      refine ⟨hl, hij, hwid, fun u hu ↦ G.signal_sub r (hback u hu), ?_⟩
-      intro l _ hlj z hz
-      have hln := hlj.trans_lt hj
-      exact ⟨H.mass_lower ha hln (hidx z), H.mass_abs_spec ha hln (hidx z) HD.neg (hd hlj hz)⟩
-    exact hc.sample_le hw' hs hj H.h_pos (by exact_mod_cast H.P_pos)
+/-- The lower masses are dominated by the exact weights inside each window. -/
+private theorem level_loss (H : G.Spec) (HD : G.DecoderBounds) (ha : a < 2) (r : ℝ)
+    (k : ℕ → ℤ) (z : ℤ) (u : ℝ) :
+    ∑ l ∈ range G.n, (G.level a k z l : ℝ) / G.P * (G.signal r k l - u) ^ 2 ≤
+      ∑ l ∈ range G.n with |r + z * (G.h / G.M) - G.signal r k l| ≤ G.W * (G.h / G.M),
+        G.prior a l * G.noise (r + z * (G.h / G.M) - G.signal r k l) *
+          (G.signal r k l - u) ^ 2 := by
+  have hm : 0 < (G.M : ℝ) := by exact_mod_cast H.M_pos
+  have he : 0 < G.h / G.M := div_pos H.h_pos hm
+  rw [sum_filter]
+  refine sum_le_sum fun l hl ↦ ?_
+  have hd : |r + z * (G.h / G.M) - G.signal r k l| =
+      ((z - k l * G.M).natAbs : ℝ) * (G.h / G.M) := by
+    rw [Nat.cast_natAbs, Int.cast_abs, ← abs_of_pos he, ← abs_mul, abs_of_pos he, signal]
+    congr 1
+    push_cast
+    field_simp
+    ring
+  have hn := Int.abs_eq_natAbs (z - k l * G.M)
+  have hi : |r + z * (G.h / G.M) - G.signal r k l| ≤ G.W * (G.h / G.M) ↔
+      |z - k l * G.M| ≤ G.W := by
+    rw [hd, mul_le_mul_iff_of_pos_right he, Nat.cast_le]
+    omega
+  by_cases h : |z - k l * G.M| ≤ G.W
+  · rw [ite_eq_left (hi.mpr h), level, ite_eq_left h]
+    exact mul_le_mul_of_nonneg_right
+      (H.mass_abs_spec ha (mem_range.mp hl) (by omega) HD.neg hd).1 (sq_nonneg _)
+  · rw [ite_eq_right (mt hi.mp h), level, ite_eq_right h, Nat.cast_zero, zero_div, zero_mul]
 
-private theorem delta_scale (H : G.Spec) (a j : ℕ) (o : List ℕ) :
-    G.S * G.F / G.P * (G.row a).q.delta j o ≤ G.F * (G.h / G.M) *
-      ∑ y ∈ Ico (G.M * Quadrature.span o) (2 * G.W + 1),
-        G.h ^ 2 / G.P * (G.row a).q.sample j o y := by
-  let u := ∑ y ∈ Ico (G.M * Quadrature.span o) (2 * G.W + 1), (G.row a).q.sample j o y
+/-- At one observation the integer price, rescaled to physical units, never exceeds
+the variance that the level `j` adds to its block at the lower masses. -/
+private theorem gain_le (H : G.Spec) (a : ℕ) (r : ℝ) (hk : MonotoneOn k (Set.Iio G.n))
+    (hj : j < G.n) (y : ℕ) :
+    G.h ^ 2 / (256 * G.P) * (G.row a).q.gain j (G.block k j) y ≤
+      recent (fun l ↦ (G.level a k (G.sampleIndex k j y) l : ℝ) / G.P) (G.signal r k)
+        (G.first k j) j := by
+  obtain ⟨hl, ho⟩ := G.block_spec hk hj
+  let z := G.sampleIndex k j y
+  let o := G.block k j
+  let c := (G.row a).q.wing j y
+  let m := (G.row a).q.mass j o y
+  let t := (G.row a).q.moment j o y
+  have hp : 0 < (G.P : ℝ) := by exact_mod_cast H.P_pos
+  have hw (u : ℕ) (hu : u < o.length) :
+      (G.row a).q.wing (j - (u + 1)) (y + G.M * o.getD u 0) =
+        G.level a k z (j - (u + 1)) := by
+    refine G.wing_eq a ?_
+    dsimp only [z, sampleIndex]
+    push_cast
+    rw [ho u hu]
+    ring
+  have hc : (G.level a k z j : ℝ) = c := by
+    rw [← G.wing_eq a (l := j) (y := y) (by dsimp only [z, sampleIndex]; ring)]
+  have hm : ∑ l ∈ Ico (G.first k j) j, (G.level a k z l : ℝ) / G.P = m / G.P := by
+    rw [reverse_sum, ← hl, ← sum_div, ← Nat.cast_sum]
+    congr 2
+    exact (sum_congr rfl fun u hu ↦ (hw u (mem_range.mp hu)).symm).trans
+      ((G.row a).q.mass_eq j o y).symm
+  have ht : ∑ l ∈ Ico (G.first k j) j, (G.level a k z l : ℝ) / G.P *
+      (G.signal r k j - G.signal r k l) = G.h * t / (16 * G.P) := by
+    have he : t = ∑ u ∈ range o.length, 16 * o.getD u 0 * G.level a k z (j - (u + 1)) :=
+      ((G.row a).q.moment_eq j o y).trans
+        (sum_congr rfl fun u hu ↦ congrArg _ (hw u (mem_range.mp hu)))
+    rw [reverse_sum, ← hl, he, Nat.cast_sum, mul_sum, sum_div]
+    refine sum_congr rfl fun u hu ↦ ?_
+    have hd : (o.getD u 0 : ℝ) = (k j : ℝ) - k (j - (u + 1)) := by
+      exact_mod_cast ho u (mem_range.mp hu)
+    push_cast
+    rw [hd, signal, signal]
+    field_simp
+    ring
+  have hg : ((G.row a).q.gain j o y : ℝ) ≤ c * (t * t) / (m * (m + c)) := by
+    have := Nat.cast_div_le (α := ℝ) (m := c * (t * t)) (n := m * (m + c))
+    push_cast at this
+    exact this
+  refine (mul_le_mul_of_nonneg_left hg (by positivity)).trans_eq ?_
+  unfold recent
+  rw [hm, ht]
+  change _ = (G.level a k z j : ℝ) / G.P * _ / (_ * (_ + (G.level a k z j : ℝ) / G.P))
+  rw [hc]
+  rcases (Nat.cast_nonneg (α := ℝ) m).eq_or_lt with h | h
+  · simp [← h]
+  have hs : 0 < (m : ℝ) + c := by positivity
+  field_simp
+  ring
+
+private theorem score_scale (H : G.Spec) (a j : ℕ) (o : List ℕ) :
+    G.S * G.F / G.P * (G.row a).q.score j o ≤ G.F * (G.h / G.M) *
+      ∑ y ∈ range (2 * G.W + 1), G.h ^ 2 / (256 * G.P) * (G.row a).q.gain j o y := by
+  let u := ∑ y ∈ range (2 * G.W + 1), (G.row a).q.gain j o y
   have hm := H.M_pos
   have hp := H.P_pos
-  have hn : (↑((G.row a).q.delta j o) : ℝ) ≤ (u : ℝ) / ↑(125 * G.M : ℕ) := by
-    rw [le_div_iff₀ (by positivity : 0 < (↑(125 * G.M : ℕ) : ℝ)), Quadrature.delta_eq]
-    change (↑(u / (125 * G.M) : ℕ) : ℝ) * _ ≤ _
-    exact_mod_cast Nat.div_mul_le_self u (125 * G.M)
+  have hn : ((G.row a).q.score j o : ℝ) ≤ (u : ℝ) / ↑(32000 * G.M : ℕ) := Nat.cast_div_le
   have hF := H.F_pos
   have hS := H.S_pos
   refine le_trans (mul_le_mul_of_nonneg_left hn (by positivity)) ?_
   rw [← mul_sum, ← Nat.cast_sum]
-  change _ ≤ G.F * (G.h / G.M) * (G.h ^ 2 / G.P * u)
+  change _ ≤ G.F * (G.h / G.M) * (G.h ^ 2 / (256 * G.P) * u)
   rw [S, Nat.cast_mul, Nat.cast_ofNat]
   exact le_of_eq (by ring)
-
-private theorem block_scale (H : G.Spec) (a : ℕ) (k : ℕ → ℤ) (i j : ℕ) :
-    G.S * G.F / G.P * (G.row a).prices.delta j (G.suffix k i j) ≤ G.F * (G.h / G.M) *
-      ∑ y ∈ G.sampleWindow k i j, G.sampleCost a k i j y := by
-  change G.S * G.F / G.P *
-    (↑(if valid G.over (G.suffix k i j) then
-      (G.row a).q.delta j (offsetsOf G.K (G.suffix k i j)) else 0) : ℝ) ≤ _
-  by_cases hv : valid G.over (G.suffix k i j)
-  · rw [ite_eq_left hv, sampleWindow, ite_eq_left hv]
-    exact G.delta_scale H a j (offsetsOf G.K (G.suffix k i j))
-  · simp [sampleWindow, hv]
 
 /-- The decoder risk pays for every charged interval of the integer price,
 at any common lattice origin. -/
@@ -399,15 +491,30 @@ theorem lattice_decoder (H : G.Spec) (HD : G.DecoderBounds) (ha : a < 2) (r : �
     G.S * G.F / G.P *
         (∑ j ∈ range G.n, ∑ i ∈ range j, ((G.row a).prices.delta j (G.suffix k i j) : ℝ)) ≤
       ∑ i ∈ range G.n, G.prior a i * gaussianCondRisk g (G.signal r k i) := by
-  have hp (i : ℕ) (hi : i < G.n) : 0 < G.prior a i := H.prior_pos ha hi
   have he : 0 < G.h / G.M := div_pos H.h_pos (by exact_mod_cast H.M_pos)
-  refine le_trans ?_ (HD.windows hp (G.signal_mono H r hk) hg hA hb he r
-    (G.sampleWindow k) (G.sampleIndex k) (G.sampleCost a k)
-    (G.sampleIndex_injective k) fun j hj i hij _ hy ↦ G.exact_sample H HD ha r hk hj hij hy)
-  rw [mul_sum, mul_sum]
-  refine sum_le_sum fun j _ ↦ ?_
-  rw [mul_sum, mul_sum]
-  exact sum_le_sum fun i _ ↦ G.block_scale H _ _ _ _
+  let v := fun (z : ℤ) l ↦ (G.level a k z l : ℝ) / G.P
+  have hv (z : ℤ) (l : ℕ) : 0 ≤ v z l := by positivity
+  let Z := (range G.n).biUnion fun j ↦ (range (2 * G.W + 1)).image (G.sampleIndex k j)
+  let C := fun z ↦ ∑ j ∈ range G.n, recent (v z) (G.signal r k) (G.first k j) j
+  refine le_trans ?_ (HD.windows (fun i hi ↦ H.prior_pos ha hi) hg hA hb he r Z C
+    fun z _ u ↦ (sum_recent_le (fun l _ ↦ hv z l) (G.signal_mono H r hk) (G.first_le k) u).trans
+      (G.level_loss H HD ha r k z u))
+  rw [sum_comm (s := Z), mul_sum, mul_sum]
+  refine sum_le_sum fun j hj ↦ ?_
+  rw [← Nat.cast_sum, G.sum_delta a hk (mem_range.mp hj)]
+  refine (G.score_scale H a j _).trans (mul_le_mul_of_nonneg_left ?_
+    (mul_nonneg H.F_pos.le he.le))
+  calc
+    _ ≤ ∑ y ∈ range (2 * G.W + 1),
+        recent (v (G.sampleIndex k j y)) (G.signal r k) (G.first k j) j :=
+      sum_le_sum fun y _ ↦ G.gain_le H a r hk (mem_range.mp hj) y
+    _ = ∑ z ∈ (range (2 * G.W + 1)).image (G.sampleIndex k j),
+        recent (v z) (G.signal r k) (G.first k j) j :=
+      (sum_image (f := fun z ↦ recent (v z) (G.signal r k) (G.first k j) j)
+        (G.sampleIndex_injective k j).injOn).symm
+    _ ≤ _ := sum_le_sum_of_subset_of_nonneg
+      (subset_biUnion_of_mem (fun j ↦ (range (2 * G.W + 1)).image (G.sampleIndex k j)) hj)
+      fun z _ _ ↦ recent_nonneg (fun l _ ↦ hv z l) _
 
 /-- Comparison on every ordered lattice row, prior to applying the integer
 certificate. -/

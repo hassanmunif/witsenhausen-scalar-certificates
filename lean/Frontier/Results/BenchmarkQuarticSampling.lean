@@ -300,7 +300,7 @@ private lemma integrate_cells (he : 0 < e) (r : ℝ) (J : Finset ℤ)
 /-- Discrete weighted scatter at any finite set of centers is bounded by the
 full Gaussian loss. The cells of the immediate neighbors are included on the
 continuous side of the estimate. -/
-private lemma sampling_bound {A B : ℝ} (hw : ∀ i < n, 0 < w i)
+private lemma amount_bound {A B : ℝ} (hw : ∀ i < n, 0 < w i)
     (hg : Measurable g) (hA : 0 ≤ A) (hb : ∀ y, |g y| ≤ A * |y| + B)
     (he : 0 < e) (r : ℝ) (J : Finset ℤ) (s : ℕ → ℝ) :
     e * (∑ k ∈ J, amount n w s r e k) ≤
@@ -324,49 +324,19 @@ private lemma sampling_bound {A B : ℝ} (hw : ∀ i < n, 0 < w i)
   rw [neg_mul, div_mul_cancel₀ _ he.ne'] at h
   exact h
 
-/-- Each interval may sample its own finite window without paying for the same
-observation twice within one interval. Different intervals can freely overlap. -/
-theorem sampling_windows {A B D : ℝ} (hw : ∀ i < n, 0 < w i) (hs : MonotoneOn s (Set.Iio n))
+/-- Any finite part of a translated lattice may be used for lower bounds on the loss
+of the levels within distance `D`. There is no loss from the width of the cells. -/
+theorem sampling_bound {A B D : ℝ} (hw : ∀ i < n, 0 < w i)
     (hg : Measurable g) (hA : 0 ≤ A) (hb : ∀ y, |g y| ≤ A * |y| + B)
-    (he : 0 < e) (r : ℝ)
-    (U : ℕ → ℕ → Finset ℕ) (idx : ℕ → ℕ → ℕ → ℤ) (f : ℕ → ℕ → ℕ → ℝ)
-    (hinj : ∀ i j, Function.Injective (idx i j))
-    (hf : ∀ j < n, ∀ i < j, ∀ t ∈ U i j,
-      (∀ k, i ≤ k → k ≤ j → |r + idx i j t * e - s k| ≤ D) ∧
-        f i j t ≤ increment (fun k ↦ w k * rho e (r + idx i j t * e - s k)) s i j) :
-    e *
-        (∑ j ∈ range n, ∑ i ∈ range j, ∑ t ∈ U i j, f i j t) ≤
-      ∑ i ∈ range n, w i * gaussianCondRisk g (s i) := by
-  let Z := (range n).biUnion fun j ↦ (range j).biUnion fun i ↦ (U i j).image (idx i j)
-  let C := fun (z : ℤ) i j ↦ ∑ t ∈ U i j, if idx i j t = z then f i j t else 0
-  have hc (z : ℤ) (_ : z ∈ Z) :
-      ∑ j ∈ range n, ∑ i ∈ range j, C z i j ≤ amount n w s r e z := by
-    refine sum_le_loss (weight_pos (s := s) hw r e z) hs (center n w s r e z) (C z) ?_
-    intro j hj i hij
-    by_cases h : ∃ t ∈ U i j, idx i j t = z
-    · obtain ⟨t, ht, rfl⟩ := h
-      right
-      have hh := hf j hj i hij t ht
-      refine le_trans (le_of_eq ?_) hh.2
-      dsimp only [C]
-      rw [sum_eq_single_of_mem t ht, ite_eq_left rfl]
-      intro t' _ hne
-      exact ite_eq_right (fun h' ↦ hne (hinj i j h'))
-    · left
-      exact sum_eq_zero fun t ht ↦ ite_eq_right (fun h' ↦ h ⟨t, ht, h'⟩)
-  refine le_trans (le_of_eq ?_) ((mul_le_mul_of_nonneg_left (sum_le_sum hc) he.le).trans
-    (sampling_bound hw hg hA hb he r Z s))
-  congr 1
-  rw [sum_comm (s := Z)]
-  refine sum_congr rfl fun j hj ↦ ?_
-  rw [sum_comm (s := Z)]
-  refine sum_congr rfl fun i hi ↦ ?_
-  dsimp only [C]
-  rw [sum_comm (s := Z)]
-  refine sum_congr rfl fun t ht ↦ ?_
-  have h : idx i j t ∈ Z :=
-    mem_biUnion.mpr ⟨j, hj, mem_biUnion.mpr ⟨i, hi, mem_image_of_mem _ ht⟩⟩
-  simp [h]
+    (he : 0 < e) (r : ℝ) (Z : Finset ℤ) (C : ℤ → ℝ)
+    (hC : ∀ z ∈ Z, ∀ a, C z ≤ ∑ i ∈ range n with |r + z * e - s i| ≤ D,
+      w i * rho e (r + z * e - s i) * (s i - a) ^ 2) :
+    e * (∑ z ∈ Z, C z) ≤ ∑ i ∈ range n, w i * gaussianCondRisk g (s i) := by
+  refine (mul_le_mul_of_nonneg_left (sum_le_sum fun z hz ↦ ?_) he.le).trans
+    (amount_bound hw hg hA hb he r Z s)
+  exact (hC z hz (center n w s r e z)).trans (sum_le_sum_of_subset_of_nonneg
+    (filter_subset _ _) fun i hi _ ↦ mul_nonneg
+      (weight_pos hw r e z i (mem_range.mp hi)).le (sq_nonneg _))
 
 end
 
