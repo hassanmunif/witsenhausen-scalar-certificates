@@ -23,8 +23,8 @@ At $\sigma=5$, the same policy costs less than $1.01 J^*(k,5)$ for every $0.1987
 
 | What to verify | Download | Lean target |
 | --- | --- | --- |
-| General theorems, checker correctness, policy cost and the reduction to four path inequalities | [Mathematical proofs](certificates/paper5-math.zip) (602 kB) | [Paper5Math](lean/Paper5Math.lean) |
-| The four integer inequalities and the resulting unconditional numerical guarantees | Add [computations](certificates/paper5-computations.zip) (92.8 MB) | [Paper5Computations](lean/Paper5Computations.lean) |
+| General theorems, checker correctness, policy cost and the reduction to four path inequalities | [Mathematical proofs](certificates/paper5-math.zip) (604 kB) | [Paper5Math](lean/Paper5Math.lean) |
+| The four integer inequalities and the resulting unconditional numerical guarantees | Add [computations](certificates/paper5-computations.zip) (90.5 MB) | [Paper5Computations](lean/Paper5Computations.lean) |
 
 Both ZIPs expand into the same `paper5-lean` directory. For a small first download, start with the mathematical proofs. **A Git checkout already contains both parts** in [lean/](lean/).
 
@@ -64,4 +64,4 @@ If you use the results, Lean proofs or numerical certificates, please cite the [
 
 Under human direction, AI research agents developed the arguments, conducted the numerical searches, formalized the proofs in Lean 4 and drafted the manuscript. Lean checks the mathematical arguments and the integer comparisons used in the certificates. The numerical search need not be repeated to verify the results.
 
-The [Apache 2.0 license](LICENSE) covers the Lean sources. The two archived companions retain their original file contents and credits.
+The [Apache 2.0 license](LICENSE) covers the Lean sources. The mathematical archive includes the packed checker and the computations archive supplies its [certificates](lean/COMPUTATIONS.md). Use archives from the same revision.

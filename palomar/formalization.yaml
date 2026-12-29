@@ -80,6 +80,15 @@ automation:
         spend_usd: "not tracked"
         hardware: "not recorded"
       prompting_notes: "n/a"
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "Codex"
+      tool_setup: "Lean 4, Lean LSP, leanchecker and con-ron for the packed path checker and certificate replay measurements"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Intel Core i7-13850HX, 22 GB WSL memory"
+      prompting_notes: "Preserve the theorem and bound while reducing kernel replay time."
   spend_usd: "not tracked"
   notes: >-
     Under human direction, AI research agents developed the arguments, conducted the numerical

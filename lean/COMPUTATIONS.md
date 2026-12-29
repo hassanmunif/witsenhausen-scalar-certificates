@@ -33,3 +33,28 @@ interval. The resulting theorems are `Paper5.benchmark`,
 [ScalarAudit](Frontier/Results/ScalarAudit.lean) checks their axiom
 dependencies. See [README.md](README.md) in the mathematical part for
 the general theorem and the direct numerical upper bounds.
+
+## How the path certificates work
+
+The four certificates contain 2,563,569 history records and 8,508,437
+move witnesses across 39 stages per prior and grid. The
+[checker](Frontier/Results/BenchmarkCheckRadix.lean) uses fixed-width
+records in pages of 64. It extracts fields with shifts and bit masks.
+The proofs use `decide +kernel` on small batches. The kernel checks the
+arithmetic and Lean proves that the batches cover the required ranges.
+
+1. A `Layers` file stores each history's length, base-256 code, lower
+   bound, stronger bound and set of remaining moves. A bound applies
+   only when the code and length match the actual history.
+2. A `Part` file checks control costs and observation prices. Each of the
+   1,358,689 interval records can cite a previously checked, shorter
+   prefix. The observation sum must cover the extra cost claimed beyond
+   that prefix. This lets a move cite a single cumulative price.
+3. Each successful move check sets a bit. The resulting mask must equal
+   the full set of moves or the remaining set from a verified parent.
+   The other moves inherit the parent's stronger bound. Repeating a
+   witness cannot cover a missing move.
+4. `Tally.lift_stage` combines these checks with the next stage's
+   bounds. The `Linked` files apply it backwards from stage 38 to
+   stage 0. The `Complete` files use `Tally.root_lower` at the empty
+   history to prove the four targets above.

@@ -7,6 +7,10 @@ project. The optional computations archive adds the four large integer path
 proofs to this same project. Both ZIPs have a single root named `paper5-lean`
 and share no files.
 
+Use the two archives from the same revision. The current checker reads
+packed histories and prices. The original manuscript archives use an
+earlier encoding of the same four path inequalities.
+
 ## Verify the mathematics
 
 Install Git, elan and Python 3.10 or later. Extract `paper5-math.zip` to
@@ -58,6 +62,8 @@ run `lake exe cache get` and go directly to `python verify.py --full`.
 The equivalent unrestricted Lake target is `lake --wfail build Paper5Computations`.
 The complete target proves the four inequalities, then applies the mathematical
 results to obtain Theorem 2 and Corollary 1 without path hypotheses.
+See [COMPUTATIONS.md](COMPUTATIONS.md) in the second archive for the
+integer targets and the structure of the certificates.
 
 ## Where to start reading
 
@@ -91,7 +97,11 @@ The package pins Lean and Mathlib to 4.36.0. The optional Python helper
 uses the standard library, verifies checksums, checks the nine dependency
 revisions and invokes Lake with warnings treated as errors. It plays no
 role in the proof. Only standard Lean axioms are permitted by the guarded
-checks. The large integer comparisons use kernel reduction.
+checks. The large integer comparisons use kernel reduction. The
+[packed checker](Frontier/Results/BenchmarkCheckRadix.lean) proves that
+the comparisons imply bounds on every legal continuation of a matching
+history. All certificate data enter Lean as ordinary definitions and
+theorem arguments.
 
 Add `--dry-run` to either Python command to check the files and inspect
 the local import graph without Lean. The default width is four. The width limits

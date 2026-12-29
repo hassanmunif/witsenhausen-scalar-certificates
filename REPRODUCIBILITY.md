@@ -14,12 +14,12 @@ This checks the file hashes, compares the archives with the checked-in sources, 
 
 **From the ZIPs.** Extract [paper5-math.zip](certificates/paper5-math.zip) to a short path. For the full verification, extract [paper5-computations.zip](certificates/paper5-computations.zip) into the same parent directory. Merge the two `paper5-lean` folders. The files are disjoint. The first line of `COMPUTATIONS.sha256` binds the second archive to the mathematical manifest. Keep any existing `.lake` directory to reuse earlier work.
 
-The [SHA-256 inventory](SHA256SUMS) covers the archives and the manuscript. These are the downloads linked in the paper.
+The [SHA-256 inventory](SHA256SUMS) covers the archives and the manuscript. The archives in this revision use a faster checker and a new encoding of the same four numerical certificates. The links printed in the manuscript refer to the original release. Use both archives from one revision.
 
 | ZIP | SHA-256 |
 | --- | --- |
-| [Mathematical proofs](https://hassanmunif.github.io/assets/files/07d1449ca6eb459ca30495fa284d2211/paper5-math.zip) | `ce71e5a0f9057d77e28e0096a3d9f43f9967090637a4311033ed7aba33fc9588` |
-| [Computations](https://hassanmunif.github.io/assets/files/07d1449ca6eb459ca30495fa284d2211/paper5-computations.zip) | `0df73a22bbb2d983d0f944a14a800f273f2c9d9161a81fd34c3250990e4fe350` |
+| [Mathematical proofs](certificates/paper5-math.zip) | `751f4a258cc47cf17d60ce20f408ccf0b8b498cb065ede0638e40dcf0c168cab` |
+| [Computations](certificates/paper5-computations.zip) | `6423de7f068a46846ac99d3d6e1f3cff8ac2e4cb2670201d161bae5bfcaddb7d` |
 
 ## 2. Verify with Lean 4
 
